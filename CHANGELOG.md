@@ -6,6 +6,20 @@ Semantic Versioning; alpha releases may still change compatibility boundaries.
 
 ## Unreleased
 
+### Fixed
+
+- Opening a scanned image folder no longer stalls while waiting for a page
+  manifest. The reader and progress endpoints now agree on the same pages,
+  exclude nested folders and reject outdated page requests after a rescan.
+
+### Changed
+
+- Updated Go, web and CI dependencies and their license evidence. Grouped
+  related dependency updates to reduce duplicate reviews.
+- Added mobile Chromium and WebKit coverage for failed requests, rotation,
+  reconnect, foreground resume and recovery after a frontend upgrade.
+- Refreshed desktop and mobile screenshots and the three Compose quick starts.
+
 ## [0.1.0-alpha.9] - 2026-12-14
 
 ### Added

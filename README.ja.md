@@ -7,7 +7,7 @@
 同梱の Compose プロファイルは元のライブラリを読み取り専用でマウントします。**
 
 [GHCR で5分間試す](#5-minute-ghcr-trial) ·
-[不具合を報告][bug-report] · [質問する][discussions]
+[不具合を報告][bug-report] · [質問する][discussions] · [ロードマップ](https://github.com/zzzcws/bmanga-core/discussions/17)
 
 [![Alpha release](https://img.shields.io/github/v/release/zzzcws/bmanga-core?include_prereleases&sort=semver&label=alpha)](https://github.com/zzzcws/bmanga-core/releases/tag/v0.1.0-alpha.9)
 [![CI](https://github.com/zzzcws/bmanga-core/actions/workflows/ci.yml/badge.svg?branch=main)](https://github.com/zzzcws/bmanga-core/actions/workflows/ci.yml)
@@ -29,17 +29,20 @@
 読み終えたら同じ作者の蔵書を続けて読めます。スマートフォンでは「ツール」から
 表示方法の変更やページ移動ができます。[リーダーの説明](docs/features/reader-and-detail.md)
 
-![デスクトップのホーム画面](docs/assets/home-desktop.png)
+![デスクトップのホーム · ペーパー](docs/assets/home-desktop.png)
 
-**その他の合成デモ画面：**
+<details>
+<summary>夜間モード、コンパクトな本棚、スマートフォンのビューアーを表示</summary>
 
-![デスクトップのライブラリ](docs/assets/library-desktop.png)
+![デスクトップのライブラリ · 夜間](docs/assets/library-desktop.png)
 
-![モバイルのライブラリ](docs/assets/library-mobile.png)
+| スマートフォンの本棚 | スマートフォンのビューアー · ツール |
+| :---: | :---: |
+| ![スマートフォンの本棚](docs/assets/library-mobile.png) | ![スマートフォンのビューアー · ツール](docs/assets/reader-mobile.png) |
 
-_スクリーンショットのメタデータとアートワークは、すべて合成デモ用です。bmanga-core には、
-インポート可能な書籍、単体の表紙画像、サンプルアーカイブは同梱されていません。
-画面は簡体字中国語で表示されていますが、言語は設定画面で切り替えられます。_
+</details>
+
+_画面は英語表示で、架空の作品を使っています。言語は設定で変更できます。作品やサンプルアーカイブは付属しません。_
 
 ## 公開コアでできること
 
@@ -76,8 +79,7 @@ _スクリーンショットのメタデータとアートワークは、すべ�
 
 ## GHCR で5分間試す
 
-Docker と Compose、Linux/amd64 ホスト（または互換性のある amd64 Linux VM）、
-および利用権限のある素材のみを含むフォルダーが必要です。
+**1. ライブラリを準備します。** Linux/amd64 ホストで Docker と Compose を使います。まずは利用権限のある CBZ または ZIP を1冊、例えば `/books/Example.cbz` に置きます。
 
 ```sh
 git clone https://github.com/zzzcws/bmanga-core.git
@@ -86,36 +88,20 @@ cp config/compose.env.example .env
 cp config/libraries.example.json config/libraries.json
 ```
 
-Git で追跡されない `.env` ファイルを編集し、少なくとも次の値を設定します。
+**2. `.env` を編集します。** `BMANGA_LIBRARY_PATH` にホスト上のディレクトリの絶対パス（例：`/books`）を指定します。`openssl rand -hex 32` を2回実行し、`BMANGA_AUTH_PASSWORD` と `BMANGA_SESSION_SECRET` にそれぞれ異なる値を設定します。ユーザー名は既定の `bmanga` のままにします。
 
-```dotenv
-BMANGA_IMAGE=ghcr.io/zzzcws/bmanga-core:0.1.0-alpha.9
-BMANGA_AUTH_USER=bmanga
-BMANGA_AUTH_PASSWORD=<a-long-random-password>
-BMANGA_SESSION_SECRET=<a-different-long-random-value>
-BMANGA_LIBRARY_PATH=/absolute/path/to/your/authorized-library
-```
+**3. どちらかのイメージを選びます。** アーカイブを読む場合は `.env` に `BMANGA_IMAGE=ghcr.io/zzzcws/bmanga-core:0.1.0-alpha.9` を設定し、`docker compose --profile tools pull` を実行します。`latest` タグはありません。
 
-固定された Alpha 版を取得し、明示的にスキャンを実行してからサービスを起動します。
+`/books/Example/001.jpg` のような画像フォルダーの場合は `BMANGA_IMAGE=bmanga:local` のまま、代わりに `docker compose build bmanga` を実行します。スキャン済みの画像フォルダーが開けない問題は `main` で修正され、alpha.9 にはまだ反映されていません。
+
+**4. スキャンして起動します。** 両サービスは同じイメージを使います。スキャナーは元のファイルを読み取り専用で開き、カタログを `bmanga-data` ボリュームに保存します。
 
 ```sh
-docker compose --env-file .env --profile tools pull
-docker compose --env-file .env --profile tools run --rm scan
-docker compose --env-file .env up -d bmanga
+docker compose --profile tools run --rm scan
+docker compose up -d bmanga
 ```
 
-<http://127.0.0.1:8765> を開き、`.env` の認証情報でサインインします。
-最初のスキャンでカタログデータが `bmanga-data` ボリュームに書き込まれますが、
-読み取り専用でマウントされた元のライブラリには書き込みません。
-サービスを停止するには次を実行します。
-
-```sh
-docker compose --env-file .env down
-```
-
-Alpha 期間中は、意図的に `latest` タグを公開しません。固定バージョンを更新する前に
-[リリースノート](https://github.com/zzzcws/bmanga-core/releases/tag/v0.1.0-alpha.9)
-を確認してください。
+Docker ホストで <http://127.0.0.1:8765> を開き、`bmanga` と設定したパスワードでログインします。本棚が空の場合はパスと形式を確認して再スキャンしてください。`docker compose down` でデータを残したまま停止できます。
 
 ## 早期テスターを募集中
 

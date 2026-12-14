@@ -1,3 +1,4 @@
+import { checkSplitCenter } from "./helpers/split-center.mjs";
 import assert from "node:assert/strict";
 import { chapter, spreadSVG, series, seriesDetail, syntheticUI } from "./helpers/synthetic-ui.mjs";
 
@@ -44,18 +45,7 @@ const openWork = async () => {
   await page.locator(".book-card").filter({ hasText: "Ink" }).first().click();
   await page.locator(".detail-actions .primary").click();
 };
-const centered = async panel => {
-  await page.waitForFunction(side => {
-    const image = document.querySelector(".reader-image.is-split-wide");
-    if (!image || !image.complete || Number(image.closest(".reader-stage").dataset.splitPanel) !== side) return false;
-    const rect = image.getBoundingClientRect();
-    const stage = image.closest(".reader-stage").getBoundingClientRect();
-    const mid = rect.left + rect.width * (side ? 0.25 : 0.75);
-    const clip = getComputedStyle(image).clipPath;
-    return Math.abs(mid - stage.left - stage.width / 2) < 2 && clip.includes("50%")
-      && document.elementFromPoint(mid, stage.top + stage.height / 2) === image;
-  }, panel);
-};
+const centered = panel => checkSplitCenter(page, panel);
 try {
   await page.goto(room);
   await page.locator(".theme-shortcut").click();

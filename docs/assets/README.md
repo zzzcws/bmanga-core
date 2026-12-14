@@ -8,6 +8,10 @@ screenshots do not contain third-party comic pages, a real library, user records
 or operational data. This provenance note records how the assets were made and
 is not a legal conclusion about rights or licensing.
 
+The English views show the paper home page, a compact night shelf, and the
+shelf and reader controls at a 390 × 844 mobile viewport. The demo was scanned
+as local image folders. Each PNG contains only IHDR, IDAT and IEND chunks.
+
 `manifest.json` is a narrow, fail-closed allowlist for PNG documentation assets.
 The publication safety checker permits a PNG here only when all of the following
 remain exact:

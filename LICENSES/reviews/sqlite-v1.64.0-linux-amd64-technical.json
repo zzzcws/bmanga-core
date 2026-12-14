@@ -1,0 +1,116 @@
+{
+  "schemaVersion": 1,
+  "reviewType": "dependency-upgrade-artifact-boundary",
+  "reviewedBy": "OpenAI Codex technical dependency review (AI; maintainer-delegated public maintenance; not legal advice)",
+  "reviewedAt": "2026-12-14T08:03:50Z",
+  "subject": {
+    "module": "modernc.org/sqlite",
+    "fromVersion": "v1.58.0",
+    "toVersion": "v1.64.0",
+    "requiredTransitiveModule": "modernc.org/libc",
+    "requiredTransitiveVersion": "v1.80.1"
+  },
+  "artifactProfile": {
+    "goVersion": "go1.27.5",
+    "goos": "linux",
+    "goarch": "amd64",
+    "cgoEnabled": false,
+    "webBuild": {
+      "nodeVersion": "24.19.0",
+      "builderImage": "docker.io/library/node:24-bookworm-slim@sha256:3638d9a6fe4030bd716be989438248074489337ba3275657f93595428be4fc03"
+    },
+    "entrypoints": [
+      "cmd/bmanga-go",
+      "cmd/bmanga-scan"
+    ],
+    "runtimeBase": "scratch"
+  },
+  "integrityEvidence": {
+    "goModSha256": "e710e36ca2a6fc7bf45485e6c460e35d3dc69b12c26575a2a28c4f40f426d66f",
+    "goSumSha256": "5c741f10c6766ab7658de8254cdbe0bb295165dcb345c417906dd12b2d58b9ac",
+    "moduleChecksums": [
+      {
+        "module": "modernc.org/libc",
+        "version": "v1.80.1",
+        "sum": "h1:ejn7HtTV3GknNKbklqWQ1nvUrfX8mTxs1D+xp/JQwy4=",
+        "goModSum": "h1:pvo25Rs3OJEbDqhUV9jdEGevxeLJrJeDmNid/AcQV1g="
+      },
+      {
+        "module": "modernc.org/memory",
+        "version": "v1.12.1",
+        "sum": "h1:nFMiWrpStgZczNl6XI9GnIk/rWhYIyHGUaR04pGbp9g=",
+        "goModSum": "h1:/JP4VbVC+K5sU2wZi9bHoq2MAkCnrt2r98UGeSK7Mjw="
+      },
+      {
+        "module": "modernc.org/sqlite",
+        "version": "v1.64.0",
+        "sum": "h1:xCoLcRc2g33gLkmaRrcsJLitr4TRMQGGb3H4HYs3mbM=",
+        "goModSum": "h1:Jzjh1mt4s0HuQ0KvtB1LIuHiGRmU2D5pgj8dUhW7/SE="
+      }
+    ],
+    "goModVerify": "all modules verified"
+  },
+  "importAndLinkageEvidence": {
+    "verificationCommands": [
+      "GOOS=linux GOARCH=amd64 CGO_ENABLED=0 go list -deps ./cmd/bmanga-go",
+      "GOOS=linux GOARCH=amd64 CGO_ENABLED=0 go list -deps ./cmd/bmanga-scan",
+      "GOOS=linux GOARCH=amd64 CGO_ENABLED=0 go build -buildvcs=false -mod=readonly -trimpath ./cmd/bmanga-go",
+      "GOOS=linux GOARCH=amd64 CGO_ENABLED=0 go build -buildvcs=false -mod=readonly -trimpath ./cmd/bmanga-scan",
+      "go tool nm <unstripped-audit-binary>"
+    ],
+    "linkedExternalModules": [
+      "github.com/dustin/go-humanize@v1.1.0",
+      "github.com/google/uuid@v1.6.0",
+      "github.com/remyoudompheng/bigfft@v0.0.0-20230129092748-24d4a6f8daec",
+      "golang.org/x/image@v0.49.0",
+      "golang.org/x/sys@v0.51.0",
+      "golang.org/x/text@v0.45.0",
+      "modernc.org/libc@v1.80.1",
+      "modernc.org/mathutil@v1.7.1",
+      "modernc.org/memory@v1.12.1",
+      "modernc.org/sqlite@v1.64.0"
+    ],
+    "importedSqlitePackages": [
+      "modernc.org/sqlite",
+      "modernc.org/sqlite/lib",
+      "modernc.org/sqlite/vtab"
+    ],
+    "optionalPackageExclusions": [
+      {
+        "package": "modernc.org/sqlite/vec",
+        "upstreamPayload": "sqlite-vec v0.1.9",
+        "licenseFile": "LICENSE-SQLITE_VEC",
+        "licenseSha256": "6ce72bbe12d975bd5286e5ab0a064c069693300c47bccbc57bec18485f1621ea",
+        "presentInDownloadedModule": true,
+        "requiresExplicitSideEffectImport": true,
+        "importedByEntrypoints": false,
+        "linkedIntoBinaries": false,
+        "binarySymbolMatches": 0
+      }
+    ]
+  },
+  "containerEvidence": {
+    "runtimeBase": "scratch",
+    "finalStageCopies": [
+      "COPY --from=go-build --chown=65532:65532 /out/ /app/",
+      "COPY --from=web-build --chown=65532:65532 /src/web/v2 /app/web/v2",
+      "COPY --chown=65532:65532 LICENSE THIRD_PARTY_NOTICES.md /app/",
+      "COPY --chown=65532:65532 LICENSES /app/LICENSES"
+    ],
+    "goModuleCacheCopied": false,
+    "sourceTreeCopied": false,
+    "sqliteVecDistributed": false
+  },
+  "decision": {
+    "status": "approved",
+    "rationale": [
+      "The v1.64.0 module uses SQLite 3.54.1. Its go.mod requires modernc.org/libc v1.80.1; the selected libc and memory v1.12.1 match those inputs. No DSN, schema or driver configuration changes accompany this update.",
+      "The two unstripped linux/amd64 binaries have identical external module lists. Their SQLite imports remain the driver, lib and vtab. Neither imports vec, vfs or the new opt-in vfs/xts; no sqlite-vec symbols were found. The scratch stage does not copy the module cache.",
+      "The upstream LICENSE-3RD-PARTY.md inventory distinguishes optional extensions and test material. For the actual linked modules the mapped license and notice bytes, including SQLite dedication and libc notices, match the previous profile byte for byte. The excluded sqlite-vec license hash is unchanged."
+    ],
+    "residualRisks": [
+      "SQLite behavior around transaction cancellation, cached statements and locking can differ between versions. Native tests do not cover every filesystem or contention pattern.",
+      "Using optional SQLite extensions, shipping module source or targeting a new platform requires a fresh artifact and notice review. This technical review does not replace release verification or legal advice."
+    ]
+  }
+}

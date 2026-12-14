@@ -6,7 +6,7 @@
 阅读器和阅读进度。随附 Compose 配置以只读方式挂载源漫画目录。**
 
 [5 分钟体验](#5-分钟体验ghcr) ·
-[报告问题][bug-report] · [参与讨论][discussions]
+[报告问题][bug-report] · [参与讨论][discussions] · [路线图](https://github.com/zzzcws/bmanga-core/discussions/17)
 
 [![Alpha release](https://img.shields.io/github/v/release/zzzcws/bmanga-core?include_prereleases&sort=semver&label=alpha)](https://github.com/zzzcws/bmanga-core/releases/tag/v0.1.0-alpha.9)
 [![CI](https://github.com/zzzcws/bmanga-core/actions/workflows/ci.yml/badge.svg?branch=main)](https://github.com/zzzcws/bmanga-core/actions/workflows/ci.yml)
@@ -26,16 +26,20 @@
 系列目录支持跨分组搜索，阅读中可直接切换上下一话，读完后还能接着看同作者的馆藏。
 手机端点「工具」切换排版或跳页。[阅读器说明](docs/features/reader-and-detail.md)
 
-![桌面首页](docs/assets/home-desktop.png)
+![桌面首页 · 纸色](docs/assets/home-desktop.png)
 
-**更多合成演示截图：**
+<details>
+<summary>展开查看夜间模式、紧凑书架和手机阅读器</summary>
 
-![桌面书库](docs/assets/library-desktop.png)
+![桌面书库 · 夜间](docs/assets/library-desktop.png)
 
-![手机书库](docs/assets/library-mobile.png)
+| 手机书库 | 手机阅读器 · 工具面板 |
+| :---: | :---: |
+| ![手机书库](docs/assets/library-mobile.png) | ![手机阅读器 · 工具面板](docs/assets/reader-mobile.png) |
 
-_截图中的元数据和封面均为合成演示内容；bmanga-core 不附带可导入书籍、独立封面或示例归档。
-截图展示简体中文界面，可在“设置”中切换语言。_
+</details>
+
+_截图使用英文界面和虚构书籍，可在设置中切换语言。项目不附带漫画或演示书包。_
 
 ## 公开核心能做什么
 
@@ -64,8 +68,7 @@ _截图中的元数据和封面均为合成演示内容；bmanga-core 不附带�
 
 ## 5 分钟体验（GHCR）
 
-你需要安装 Docker 与 Compose，使用 Linux/amd64 主机（或兼容的 amd64 Linux
-虚拟机），并准备一个只包含你有权阅读内容的目录。
+**1. 准备书库。** 在 Linux/amd64 主机上安装 Docker 和 Compose。首次体验可以先放一本有权使用的 CBZ 或 ZIP，例如 `/books/Example.cbz`。
 
 ```sh
 git clone https://github.com/zzzcws/bmanga-core.git
@@ -74,33 +77,20 @@ cp config/compose.env.example .env
 cp config/libraries.example.json config/libraries.json
 ```
 
-编辑未跟踪的 `.env`，至少设置以下项目：
+**2. 编辑 `.env`。** 将 `BMANGA_LIBRARY_PATH` 改为主机上的书库目录绝对路径（如 `/books`）。分别运行一次 `openssl rand -hex 32`，把两个不同的随机值填入 `BMANGA_AUTH_PASSWORD` 和 `BMANGA_SESSION_SECRET`。用户名保留默认的 `bmanga`。
 
-```dotenv
-BMANGA_IMAGE=ghcr.io/zzzcws/bmanga-core:0.1.0-alpha.9
-BMANGA_AUTH_USER=bmanga
-BMANGA_AUTH_PASSWORD=<足够长的随机密码>
-BMANGA_SESSION_SECRET=<另一个足够长的随机值>
-BMANGA_LIBRARY_PATH=/你的/授权漫画目录/绝对路径
-```
+**3. 选择一种镜像。** 读取压缩包时，在 `.env` 设置 `BMANGA_IMAGE=ghcr.io/zzzcws/bmanga-core:0.1.0-alpha.9`，再运行 `docker compose --profile tools pull`。预览版没有 `latest` 标签。
 
-拉取固定 alpha 版本，显式扫描一次，然后启动服务：
+如果书页是 `/books/Example/001.jpg` 这样的图片文件夹，保留 `BMANGA_IMAGE=bmanga:local`，改为运行 `docker compose build bmanga`。主分支已修复图片文件夹扫描后打不开的问题，alpha.9 镜像尚未包含这项修复。
+
+**4. 扫描并启动。** 扫描器和网页服务共用同一个镜像。扫描器只读访问源文件，将目录写入 `bmanga-data` 数据卷。
 
 ```sh
-docker compose --env-file .env --profile tools pull
-docker compose --env-file .env --profile tools run --rm scan
-docker compose --env-file .env up -d bmanga
+docker compose --profile tools run --rm scan
+docker compose up -d bmanga
 ```
 
-打开 <http://127.0.0.1:8765>，使用 `.env` 中的账号密码登录。首次扫描把目录数据写入
-`bmanga-data` 数据卷，不会写入只读挂载的源漫画目录。停止服务：
-
-```sh
-docker compose --env-file .env down
-```
-
-Alpha 阶段不会发布 `latest` 标签。更新固定版本前，请先阅读
-[发布说明](https://github.com/zzzcws/bmanga-core/releases/tag/v0.1.0-alpha.9)。
+在 Docker 主机上打开 <http://127.0.0.1:8765>，用 `bmanga` 和刚设置的密码登录。书架为空时，检查目录和文件格式，再执行一次扫描命令。运行 `docker compose down` 可停止服务并保留数据。
 
 ## 邀请早期测试者
 

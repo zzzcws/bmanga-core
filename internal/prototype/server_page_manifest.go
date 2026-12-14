@@ -120,8 +120,15 @@ func (s *Server) pageRowsAndManifestForWork(ctx context.Context, work map[string
 		}
 		return nil, manifest, nil
 	default:
+		// A folder scan indexes files, not persisted page manifests. Pages,
+		// image requests and progress must all identify the same snapshot.
+		rows, err := s.imageFolderPageRows(ctx, work)
+		if err != nil {
+			return nil, nil, err
+		}
+		manifest = virtualPageManifest(work, rows)
 		if includeRows {
-			return s.imageFolderPageRows(work, manifest)
+			return rows, manifest, nil
 		}
 		return nil, manifest, nil
 	}
@@ -175,10 +182,17 @@ func virtualPageManifest(work map[string]any, rows []map[string]any) map[string]
 		sourcePath,
 		len(rows),
 	)
-	if stat, err := os.Stat(sourcePath); err == nil {
-		_, _ = fmt.Fprintf(hasher, "%d\x00%d\n", stat.Size(), stat.ModTime().UnixNano())
+	folder := stringValue(work["source_kind"]) == "image_folder"
+	// A folder's own mtime can change without any indexed page changing.
+	if !folder {
+		if stat, err := os.Stat(sourcePath); err == nil {
+			_, _ = fmt.Fprintf(hasher, "%d\x00%d\n", stat.Size(), stat.ModTime().UnixNano())
+		}
 	}
 	for _, row := range rows {
+		if folder {
+			_, _ = fmt.Fprintf(hasher, "%s\x00", stringValue(row["modified_utc"]))
+		}
 		_, _ = fmt.Fprintf(
 			hasher,
 			"%d\x00%s\x00%s\x00%s\x00%d\n",
@@ -282,31 +296,31 @@ func (s *Server) getPageRow(ctx context.Context, candidateID string, index int, 
 	return work, rows[index], manifest, len(rows), nil
 }
 
-func (s *Server) imageFolderPageRows(work map[string]any, manifest map[string]any) ([]map[string]any, map[string]any, error) {
-	candidateID := stringValue(work["candidate_id"])
-	if manifest == nil {
-		var err error
-		manifest, err = s.getCurrentManifest(candidateID)
-		if err != nil {
-			return nil, nil, err
-		}
-	}
-	if manifest != nil {
-		rows, err := s.storedManifestRows(work, manifest)
-		return rows, manifest, err
-	}
+func (s *Server) imageFolderPageRows(ctx context.Context, work map[string]any) ([]map[string]any, error) {
 	normalizedRelativePath := strings.Trim(strings.ReplaceAll(stringValue(work["relative_path"]), `\`, "/"), "/")
+	if normalizedRelativePath == "" {
+		return nil, nil
+	}
 	prefix := normalizedRelativePath + "/"
-	rows, err := s.query(`
-		SELECT library_key, 'file' AS source_type, path, relative_path, '' AS source_inner_path, size_bytes, extension
+	// Bound the indexed lookup before normalizing legacy Windows separators.
+	first, _, _ := strings.Cut(normalizedRelativePath, "/")
+	upper := first + string('\\'+1) // exclusive upper bound covering both / and backslash
+	prefixLength := len([]rune(prefix))
+	rows, err := s.queryContext(ctx, `
+		SELECT library_key, 'file' AS source_type, path, relative_path, '' AS source_inner_path, size_bytes, modified_utc, extension
 		FROM scan_entries
 		WHERE library_key = ?
 		  AND item_kind = 'image_file'
 		  AND status = 'indexed_as_page'
+		  AND relative_path >= ? AND relative_path < ?
 		  AND substr(REPLACE(relative_path, char(92), '/'), 1, ?) = ?
+		  AND instr(substr(REPLACE(relative_path, char(92), '/'), ?), '/') = 0
 		ORDER BY REPLACE(relative_path, char(92), '/')
-	`, work["library_key"], len([]rune(prefix)), prefix)
-	return rows, nil, err
+	`, work["library_key"], first+"/", upper, prefixLength, prefix, prefixLength+1)
+	for index, row := range rows {
+		row["page_index"] = index
+	}
+	return rows, err
 }
 
 func shouldValidateStoredManifest(work map[string]any) bool {

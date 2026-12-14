@@ -1,11 +1,11 @@
 {
   "schemaVersion": 1,
-  "artifactProfileSha256": "984e52b067e2ab5687a6e76deb601b54f9b62527c5a4864a6b2821c0227b6bf1",
+  "artifactProfileSha256": "3c40c510b0d84c46f887bb28042ff6ec90931cf9e3e85fcec102ba37d2a066d4",
   "reviewedBy": "OpenAI Codex technical review (AI; maintainer-delegated core update; not legal advice)",
-  "reviewedAt": "2026-12-14T07:09:38Z",
+  "reviewedAt": "2026-12-14T08:04:33Z",
   "components": [
     {
-      "id": "go-module:github.com/dustin/go-humanize@v1.0.1",
+      "id": "go-module:github.com/dustin/go-humanize@v1.1.0",
       "decision": "approved",
       "licenseConclusion": "MIT",
       "obligations": [
@@ -13,7 +13,7 @@
       ],
       "files": [
         {
-          "path": "LICENSES/go/github.com/dustin/go-humanize@v1.0.1/LICENSE",
+          "path": "LICENSES/go/github.com/dustin/go-humanize@v1.1.0/LICENSE",
           "sha256": "a973b4498c13eb74baa2a8e5c351426a6826f2fcdd909916dbe53ee2e755fd71"
         }
       ]
@@ -49,7 +49,7 @@
       ]
     },
     {
-      "id": "go-module:golang.org/x/image@v0.46.0",
+      "id": "go-module:golang.org/x/image@v0.49.0",
       "decision": "approved",
       "licenseConclusion": "BSD-3-Clause with Go Additional IP Rights Grant",
       "obligations": [
@@ -59,17 +59,17 @@
       ],
       "files": [
         {
-          "path": "LICENSES/go/golang.org/x/image@v0.46.0/LICENSE",
+          "path": "LICENSES/go/golang.org/x/image@v0.49.0/LICENSE",
           "sha256": "911f8f5782931320f5b8d1160a76365b83aea6447ee6c04fa6d5591467db9dad"
         },
         {
-          "path": "LICENSES/go/golang.org/x/image@v0.46.0/PATENTS",
+          "path": "LICENSES/go/golang.org/x/image@v0.49.0/PATENTS",
           "sha256": "96f408bfae65bf137fc2525d3ecb030271c50c1e90799f87abf8846d8dd505cc"
         }
       ]
     },
     {
-      "id": "go-module:golang.org/x/sys@v0.48.0",
+      "id": "go-module:golang.org/x/sys@v0.51.0",
       "decision": "approved",
       "licenseConclusion": "BSD-3-Clause with Go Additional IP Rights Grant",
       "obligations": [
@@ -79,17 +79,17 @@
       ],
       "files": [
         {
-          "path": "LICENSES/go/golang.org/x/sys@v0.48.0/LICENSE",
+          "path": "LICENSES/go/golang.org/x/sys@v0.51.0/LICENSE",
           "sha256": "911f8f5782931320f5b8d1160a76365b83aea6447ee6c04fa6d5591467db9dad"
         },
         {
-          "path": "LICENSES/go/golang.org/x/sys@v0.48.0/PATENTS",
+          "path": "LICENSES/go/golang.org/x/sys@v0.51.0/PATENTS",
           "sha256": "96f408bfae65bf137fc2525d3ecb030271c50c1e90799f87abf8846d8dd505cc"
         }
       ]
     },
     {
-      "id": "go-module:golang.org/x/text@v0.42.0",
+      "id": "go-module:golang.org/x/text@v0.45.0",
       "decision": "approved",
       "licenseConclusion": "BSD-3-Clause with Go Additional IP Rights Grant",
       "obligations": [
@@ -99,17 +99,17 @@
       ],
       "files": [
         {
-          "path": "LICENSES/go/golang.org/x/text@v0.42.0/LICENSE",
+          "path": "LICENSES/go/golang.org/x/text@v0.45.0/LICENSE",
           "sha256": "911f8f5782931320f5b8d1160a76365b83aea6447ee6c04fa6d5591467db9dad"
         },
         {
-          "path": "LICENSES/go/golang.org/x/text@v0.42.0/PATENTS",
+          "path": "LICENSES/go/golang.org/x/text@v0.45.0/PATENTS",
           "sha256": "96f408bfae65bf137fc2525d3ecb030271c50c1e90799f87abf8846d8dd505cc"
         }
       ]
     },
     {
-      "id": "go-module:modernc.org/libc@v1.75.6",
+      "id": "go-module:modernc.org/libc@v1.80.1",
       "decision": "approved",
       "licenseConclusion": "BSD-3-Clause AND MIT AND BSD-2-Clause with documented public-domain portions",
       "obligations": [
@@ -119,11 +119,11 @@
       ],
       "files": [
         {
-          "path": "LICENSES/go/modernc.org/libc@v1.75.6/LICENSE",
+          "path": "LICENSES/go/modernc.org/libc@v1.80.1/LICENSE",
           "sha256": "95ff867eb55a56935fa7492406cfa953fb7c13ca73f4c0a86ae05756b4605600"
         },
         {
-          "path": "LICENSES/go/modernc.org/libc@v1.75.6/LICENSE-3RD-PARTY.md",
+          "path": "LICENSES/go/modernc.org/libc@v1.80.1/LICENSE-3RD-PARTY.md",
           "sha256": "f597097efe3d97021f89170746bd3a0fb9a8b6fb26b82043ed68a4e0283bee6c"
         }
       ]
@@ -167,7 +167,7 @@
       ]
     },
     {
-      "id": "go-module:modernc.org/sqlite@v1.58.0",
+      "id": "go-module:modernc.org/sqlite@v1.64.0",
       "decision": "approved",
       "licenseConclusion": "BSD-3-Clause with documented SQLite public-domain dedication",
       "obligations": [
@@ -178,11 +178,11 @@
       ],
       "files": [
         {
-          "path": "LICENSES/go/modernc.org/sqlite@v1.58.0/LICENSE",
+          "path": "LICENSES/go/modernc.org/sqlite@v1.64.0/LICENSE",
           "sha256": "c6fe05491a60ae13bcd223088d2705e36dede24e5587226231d2459ada5c4822"
         },
         {
-          "path": "LICENSES/go/modernc.org/sqlite@v1.58.0/LICENSE-SQLITE",
+          "path": "LICENSES/go/modernc.org/sqlite@v1.64.0/LICENSE-SQLITE",
           "sha256": "8438c9c89b849131ead81d5435cb97fcf052df5b0b286dda8a2d4c29e6cb3fd0"
         }
       ]
@@ -208,7 +208,7 @@
       ]
     },
     {
-      "id": "npm:react-dom@19.3.0",
+      "id": "npm:react-dom@19.3.1",
       "decision": "approved",
       "licenseConclusion": "MIT",
       "obligations": [
@@ -216,13 +216,13 @@
       ],
       "files": [
         {
-          "path": "LICENSES/npm/react-dom@19.3.0/LICENSE",
+          "path": "LICENSES/npm/react-dom@19.3.1/LICENSE",
           "sha256": "da6d3703ed11cbe42bd212c725957c98da23cbff1998c05fa4b3d976d1a58e93"
         }
       ]
     },
     {
-      "id": "npm:react@19.3.0",
+      "id": "npm:react@19.3.1",
       "decision": "approved",
       "licenseConclusion": "MIT",
       "obligations": [
@@ -230,7 +230,7 @@
       ],
       "files": [
         {
-          "path": "LICENSES/npm/react@19.3.0/LICENSE",
+          "path": "LICENSES/npm/react@19.3.1/LICENSE",
           "sha256": "da6d3703ed11cbe42bd212c725957c98da23cbff1998c05fa4b3d976d1a58e93"
         }
       ]
@@ -268,7 +268,7 @@
       ]
     },
     {
-      "id": "npm:vite@8.3.3",
+      "id": "npm:vite@8.3.4",
       "decision": "approved",
       "licenseConclusion": "MIT AND Apache-2.0 AND BSD-2-Clause AND ISC AND CC0-1.0",
       "obligations": [
@@ -278,7 +278,7 @@
       ],
       "files": [
         {
-          "path": "LICENSES/npm/vite@8.3.3/LICENSE.md",
+          "path": "LICENSES/npm/vite@8.3.4/LICENSE.md",
           "sha256": "a47172e44a86a7e2cd1c16282341f7726ec60caafe3a6166fe3e0602005b6fa6"
         }
       ]
