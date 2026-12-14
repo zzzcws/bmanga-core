@@ -16,10 +16,10 @@ The mapped components are:
 - React, React DOM, and Scheduler in the browser bundle;
 - Vite's injected runtime and Rolldown's injected module-preload polyfill.
 
-The locked Rolldown 1.2.19 npm package includes both `LICENSE` and the complete
+The locked Rolldown 1.4.0 npm package includes both `LICENSE` and the complete
 supplemental `THIRD-PARTY-LICENSE`; both are copied from the exact `npm ci`
 installation and bound to the lock integrity, resolved URL, and reviewed
-SHA-256. The build profile separately binds `@types/node` 24.19.2 and its
+SHA-256. The build profile separately binds `@types/node` 24.19.5 and its
 `undici-types` 7.24.6 dependency to match the exact Node.js 24 toolchain.
 These type-only packages, `@vitejs/plugin-react`, TypeScript, PostCSS,
 Lightning CSS, and native build bindings are not copied into the final

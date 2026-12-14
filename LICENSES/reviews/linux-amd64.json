@@ -1,8 +1,8 @@
 {
   "schemaVersion": 1,
-  "artifactProfileSha256": "3c40c510b0d84c46f887bb28042ff6ec90931cf9e3e85fcec102ba37d2a066d4",
+  "artifactProfileSha256": "9c7680bcd809996b59fd3e866ed4d2c4bfb974a5fa1f2e16097168e3d4ab36bf",
   "reviewedBy": "OpenAI Codex technical review (AI; maintainer-delegated core update; not legal advice)",
-  "reviewedAt": "2026-12-14T08:04:33Z",
+  "reviewedAt": "2026-12-14T09:23:09Z",
   "components": [
     {
       "id": "go-module:github.com/dustin/go-humanize@v1.1.0",
@@ -236,20 +236,21 @@
       ]
     },
     {
-      "id": "npm:rolldown@1.2.19",
+      "id": "npm:rolldown@1.4.0",
       "decision": "approved",
-      "licenseConclusion": "MIT",
+      "licenseConclusion": "MIT AND BSD-3-Clause AND 0BSD AND Apache-2.0",
       "obligations": [
-        "Distribute the mapped Rolldown LICENSE and complete THIRD-PARTY-LICENSE, including the Rollup and esbuild copyright notices and MIT terms."
+        "Distribute the mapped Rolldown LICENSE and complete THIRD-PARTY-LICENSE, including the Rollup, esbuild, WebAssembly and bundled dependency notices and disclaimers.",
+        "Keep BSD attribution and non-endorsement conditions, MIT permission notices, the tslib 0BSD text and Apache-2.0 terms, including applicable attribution, modification and patent conditions."
       ],
       "files": [
         {
-          "path": "LICENSES/npm/rolldown@1.2.19/LICENSE",
+          "path": "LICENSES/npm/rolldown@1.4.0/LICENSE",
           "sha256": "23ecfff35a5a2e80d92142f75228912c3b1abc4b5a8337a821ff4397e2f9f734"
         },
         {
-          "path": "LICENSES/npm/rolldown@1.2.19/THIRD-PARTY-LICENSE",
-          "sha256": "a877291d800ed43692f3f9ae09d8e01cc6f7293ad39d43896059c188ffbb8b7c"
+          "path": "LICENSES/npm/rolldown@1.4.0/THIRD-PARTY-LICENSE",
+          "sha256": "06ca95d152cebd84d9b67ca6db331a35918fc6a4958f7fb4c6f235a86f74f8e0"
         }
       ]
     },
@@ -268,7 +269,7 @@
       ]
     },
     {
-      "id": "npm:vite@8.3.4",
+      "id": "npm:vite@8.4.2",
       "decision": "approved",
       "licenseConclusion": "MIT AND Apache-2.0 AND BSD-2-Clause AND ISC AND CC0-1.0",
       "obligations": [
@@ -278,8 +279,8 @@
       ],
       "files": [
         {
-          "path": "LICENSES/npm/vite@8.3.4/LICENSE.md",
-          "sha256": "a47172e44a86a7e2cd1c16282341f7726ec60caafe3a6166fe3e0602005b6fa6"
+          "path": "LICENSES/npm/vite@8.4.2/LICENSE.md",
+          "sha256": "08e33b877348f46a921426e3defcc97d010e720a20e21ebf008ce5d655d1e7aa"
         }
       ]
     }

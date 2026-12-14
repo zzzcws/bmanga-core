@@ -110,7 +110,7 @@ jobs:
               raise SystemExit("Dockerfile frontend is not pinned to the reviewed digest")
           for marker in (
               'org.opencontainers.image.source="${SOURCE_URL}"',
-              'org.opencontainers.image.licenses="Apache-2.0 AND BSD-2-Clause AND BSD-3-Clause AND CC0-1.0 AND ISC AND MIT AND LicenseRef-SQLite-Public-Domain"',
+              'org.opencontainers.image.licenses="0BSD AND Apache-2.0 AND BSD-2-Clause AND BSD-3-Clause AND CC0-1.0 AND ISC AND MIT AND LicenseRef-SQLite-Public-Domain"',
               "COPY --chown=65532:65532 LICENSE THIRD_PARTY_NOTICES.md /app/",
               "COPY --chown=65532:65532 LICENSES /app/LICENSES",
               "-X github.com/zzzcws/bmanga-core/internal/prototype.releaseVersion=${VERSION}",

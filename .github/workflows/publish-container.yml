@@ -163,7 +163,7 @@ jobs:
           digest, version, revision = sys.argv[1:]
           config = image["Config"]
           labels = config.get("Labels") or {}
-          expected_license = "Apache-2.0 AND BSD-2-Clause AND BSD-3-Clause AND CC0-1.0 AND ISC AND MIT AND LicenseRef-SQLite-Public-Domain"
+          expected_license = "0BSD AND Apache-2.0 AND BSD-2-Clause AND BSD-3-Clause AND CC0-1.0 AND ISC AND MIT AND LicenseRef-SQLite-Public-Domain"
           checks = {
               "architecture": image.get("Architecture") == "amd64",
               "os": image.get("Os") == "linux",

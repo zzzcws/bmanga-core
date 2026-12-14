@@ -35,8 +35,8 @@ GO_VERSION = "1.27.5"
 NODE_VERSION = "24.19.0"
 GO_MOD_SHA256 = "e710e36ca2a6fc7bf45485e6c460e35d3dc69b12c26575a2a28c4f40f426d66f"
 GO_SUM_SHA256 = "5c741f10c6766ab7658de8254cdbe0bb295165dcb345c417906dd12b2d58b9ac"
-PACKAGE_JSON_SHA256 = "f33a1866e63fc4b77d5af889e6578ac8299edd4cdd8d75fe0e2ccf83bdc97376"
-PACKAGE_LOCK_SHA256 = "49c55881dcde3bc83033dadb72b2e9785e65b893b38b8c413871b5b67a6e4711"
+PACKAGE_JSON_SHA256 = "4e72bfa919a7c5328d46aa565d99157780bf9465a594439cdfc41d8928067a31"
+PACKAGE_LOCK_SHA256 = "d3a374d6f50d9bc097f53aac0631ba21323a48363ee19ab049798db148c8265d"
 SQLITE_TECHNICAL_REVIEW = (
     "LICENSES/reviews/sqlite-v1.64.0-linux-amd64-technical.json"
 )
@@ -52,7 +52,7 @@ EXCLUDED_SQLITE_PACKAGES = {"modernc.org/sqlite/vec"}
 SQLITE_VEC_LICENSE_SHA256 = (
     "6ce72bbe12d975bd5286e5ab0a064c069693300c47bccbc57bec18485f1621ea"
 )
-ROLLDOWN_NOTICE_SHA256 = "a877291d800ed43692f3f9ae09d8e01cc6f7293ad39d43896059c188ffbb8b7c"
+ROLLDOWN_NOTICE_SHA256 = "06ca95d152cebd84d9b67ca6db331a35918fc6a4958f7fb4c6f235a86f74f8e0"
 REVIEW_DECISION_SCHEMA_VERSION = 1
 SHA256_PATTERN = re.compile(r"[0-9a-f]{64}")
 RFC3339_UTC_PATTERN = re.compile(
@@ -130,11 +130,11 @@ NPM_COMPONENTS: dict[tuple[str, str], tuple[str, dict[str, str]]] = {
         "browser-runtime",
         {"LICENSE": "da6d3703ed11cbe42bd212c725957c98da23cbff1998c05fa4b3d976d1a58e93"},
     ),
-    ("vite", "8.3.4"): (
+    ("vite", "8.4.2"): (
         "browser-injected-runtime",
-        {"LICENSE.md": "a47172e44a86a7e2cd1c16282341f7726ec60caafe3a6166fe3e0602005b6fa6"},
+        {"LICENSE.md": "08e33b877348f46a921426e3defcc97d010e720a20e21ebf008ce5d655d1e7aa"},
     ),
-    ("rolldown", "1.2.19"): (
+    ("rolldown", "1.4.0"): (
         "browser-injected-modulepreload-runtime",
         {
             "LICENSE": "23ecfff35a5a2e80d92142f75228912c3b1abc4b5a8337a821ff4397e2f9f734",
@@ -143,7 +143,7 @@ NPM_COMPONENTS: dict[tuple[str, str], tuple[str, dict[str, str]]] = {
     ),
 }
 TYPE_ONLY_NPM_PACKAGES = {
-    ("@types/node", "24.19.2"),
+    ("@types/node", "24.19.5"),
     ("undici-types", "7.24.6"),
 }
 
@@ -510,7 +510,7 @@ def expected_artifact_sets(manifest: dict[str, Any]) -> None:
             ("scheduler", "0.28.0"),
         } or len(web_profile["productionPackages"]) != 3:
             raise VerificationError("manifest production npm set differs from the reviewed bundle")
-        if injected != {("vite", "8.3.4"), ("rolldown", "1.2.19")} or len(
+        if injected != {("vite", "8.4.2"), ("rolldown", "1.4.0")} or len(
             web_profile["injectedBuildRuntime"]
         ) != 2:
             raise VerificationError("manifest injected npm runtime set differs from the reviewed bundle")
@@ -715,8 +715,8 @@ def verify_integrity(manifest: dict[str, Any]) -> None:
         package_json = json.loads((REPO / package_json_value).read_text(encoding="utf-8"))
     except (OSError, json.JSONDecodeError) as exc:
         raise VerificationError(f"cannot read package.json: {exc}") from exc
-    if (package_json.get("devDependencies") or {}).get("@types/node") != "24.19.2":
-        raise VerificationError("package.json must align @types/node to Node 24.19.2")
+    if (package_json.get("devDependencies") or {}).get("@types/node") != "24.19.5":
+        raise VerificationError("package.json must align @types/node to Node 24.19.5")
     lock_value = web_profile.get("packageLock")
     if lock_value != "web-v2/package-lock.json":
         raise VerificationError("unexpected package-lock path in manifest")
@@ -733,8 +733,8 @@ def verify_integrity(manifest: dict[str, Any]) -> None:
     }
     if type_entries != TYPE_ONLY_NPM_PACKAGES:
         raise VerificationError("package-lock Node type packages differ from the reviewed build profile")
-    if (lock_packages.get("") or {}).get("devDependencies", {}).get("@types/node") != "24.19.2":
-        raise VerificationError("package-lock root must pin @types/node 24.19.2")
+    if (lock_packages.get("") or {}).get("devDependencies", {}).get("@types/node") != "24.19.5":
+        raise VerificationError("package-lock root must pin @types/node 24.19.5")
     if (lock_packages.get("node_modules/@types/node") or {}).get("dependencies", {}).get(
         "undici-types"
     ) != ">=7.24.0 <7.24.7":
