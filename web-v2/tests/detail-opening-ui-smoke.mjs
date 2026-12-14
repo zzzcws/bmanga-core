@@ -191,6 +191,12 @@ try {
   await page.locator(".series-resume-location").getByRole("button", { name: "Locate in directory", exact: true }).click();
   await page.waitForFunction(() => document.querySelector(".series-range-select select")?.value === "1");
   assert.match(await page.locator("#series-current-entry").innerText(), /Synthetic chapter 75/u);
+  const search = page.getByRole("searchbox", { name: "Find a chapter" });
+  await search.fill("chapter 12");
+  assert.match(await page.locator(".chapter-results").innerText(), /Synthetic chapter 12/);
+  await search.fill("");
+  await page.locator("#series-current-entry").waitFor();
+  assert.match(await page.locator("#series-current-entry").innerText(), /Synthetic chapter 75/u);
   await close();
   detailCount = 32;
 

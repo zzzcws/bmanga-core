@@ -20,6 +20,7 @@ interface AsyncRegionBoundaryProps {
   title: string;
   copy: string;
   resetKey: string;
+  close?: { label: string; action: () => void };
 }
 
 interface AsyncRegionBoundaryInnerProps extends AsyncRegionBoundaryProps {
@@ -54,8 +55,9 @@ class AsyncRegionBoundaryInner extends Component<AsyncRegionBoundaryInnerProps, 
     return (
       <section className="async-region-error" role="alert">
         <span>{this.props.interruptedLabel}</span>
-        <h3>{this.props.title}</h3>
+        <h3 id={this.props.close ? "detail-heading" : undefined}>{this.props.title}</h3>
         <p>{this.props.copy}</p>
+        {this.props.close && <button type="button" autoFocus onClick={this.props.close.action}>{this.props.close.label}</button>}
         <button type="button" onClick={() => window.location.reload()}>{this.props.reloadLabel}</button>
       </section>
     );

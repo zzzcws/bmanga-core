@@ -1,6 +1,7 @@
 import { StrictMode } from "react";
 import { createRoot } from "react-dom/client";
 
+import { RootErrorBoundary } from "./components/Recovery";
 import App from "./App";
 import { I18nProvider } from "./i18n";
 import "./design-system/tokens.css";
@@ -10,6 +11,7 @@ import "./design-system/browse.css";
 import "./design-system/detail-reader.css";
 import "./design-system/reader-settings.css";
 import "./design-system/reader-regressions.css";
+import "./design-system/appearance.css";
 
 const root = document.getElementById("root");
 
@@ -19,8 +21,10 @@ if (!root) {
 
 createRoot(root).render(
   <StrictMode>
-    <I18nProvider>
-      <App />
-    </I18nProvider>
+    <RootErrorBoundary>
+      <I18nProvider>
+        <App />
+      </I18nProvider>
+    </RootErrorBoundary>
   </StrictMode>,
 );

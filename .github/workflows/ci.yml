@@ -143,8 +143,8 @@ jobs:
           expected_build_stages = (
               "from --platform=$buildplatform docker.io/library/node:24-bookworm-slim@sha256:"
               "3638d9a6fe4030bd716be989438248074489337ba3275657f93595428be4fc03 as web-build",
-              "from --platform=$buildplatform docker.io/library/golang:1.27.1-bookworm@sha256:"
-              "648f440f42a0958804efb24df176f806f9d353b41f1c0627f666428e40310f6b as go-build",
+              "from --platform=$buildplatform docker.io/library/golang:1.27.5-bookworm@sha256:"
+              "d4287285014a0f2664e06158c254c19ac707abbdc2120e66cf6a5b6b6d29ed8f as go-build",
           )
           for stage in expected_build_stages:
               if dockerfile.count(stage) != 1:
@@ -179,7 +179,7 @@ jobs:
           target_build = 'goos="${targetos}" goarch="${targetarch}" cgo_enabled=0 go build'
           if dockerfile.count(target_build) != 2:
               found.append("both binaries must use guarded target variables")
-          for marker in ('actual="$(go env goversion)"', '"${actual}" != "go1.27.1"'):
+          for marker in ('actual="$(go env goversion)"', '"${actual}" != "go1.27.5"'):
               if dockerfile.count(marker) != 1:
                   found.append(f"missing exact Go toolchain guard: {marker}")
           for marker in ('actual="$(node --version)"', '"${actual}" != "v24.19.0"'):
@@ -203,7 +203,8 @@ jobs:
 
   web-v2:
     name: Web V2 tests and production build
-    runs-on: ubuntu-latest
+    # Match the supported Linux Chromium bundle in the locked Playwright tools.
+    runs-on: ubuntu-24.04
     timeout-minutes: 20
     defaults:
       run:
@@ -245,6 +246,7 @@ jobs:
         run: |
           node tests/detail-opening-ui-smoke.mjs
           node tests/webtoon-ui-smoke.mjs
+          node tests/reading-room-ui-smoke.mjs
 
       - name: Build and precompress the V2 frontend
         working-directory: ${{ github.workspace }}

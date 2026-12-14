@@ -19,7 +19,8 @@ jobs:
   gate:
     name: Release gates
     if: github.repository == 'zzzcws/bmanga-core'
-    runs-on: ubuntu-latest
+    # Match the Linux Chromium bundle used in CI.
+    runs-on: ubuntu-24.04
     timeout-minutes: 30
     permissions:
       contents: read
@@ -92,6 +93,7 @@ jobs:
           node "${BMANGA_UI_SMOKE_TOOL_ROOT}/node_modules/playwright-core/cli.js" install --with-deps chromium
           node web-v2/tests/detail-opening-ui-smoke.mjs
           node web-v2/tests/webtoon-ui-smoke.mjs
+          node web-v2/tests/reading-room-ui-smoke.mjs
 
   container:
     name: Build, inspect, attest, and publish

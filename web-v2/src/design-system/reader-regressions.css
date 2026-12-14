@@ -109,23 +109,28 @@
   contain: layout paint;
 }
 
-.reader-stage.split-wide-active .reader-image.is-split-wide,
-.reader-stage[data-split-wide-active="true"] .reader-image.is-split-wide {
+/* A translated spread can overflow on narrow screens. Don't let the browser
+   retain a horizontal scroll offset between halves. Leave the end card alone. */
+.reader-stage.split-wide-active:has(> .reader-image.is-split-wide) {
+  overflow: clip;
+}
+
+.reader-stage.split-wide-active .reader-image.is-split-wide {
   flex: 0 0 auto;
   max-width: none;
   max-height: none;
-  transition: opacity 90ms ease-out;
-}
-
-.reader-stage[data-split-panel="0"] .reader-image.is-split-wide,
-.reader-stage[data-split-panel="1"] .reader-image.is-split-wide {
-  object-position: center;
-}
-
-.reader-stage.split-wide-active .reader-image {
-  flex: 0 0 auto;
   object-fit: fill;
   transition: opacity 90ms ease-out;
+}
+
+/* The reader centers the chosen half. Clip in image coordinates:
+   on a wide desktop the stage can fit both halves even after translation. */
+.reader-stage[data-split-panel="0"] .reader-image.is-split-wide {
+  clip-path: inset(0 0 0 50%);
+}
+
+.reader-stage[data-split-panel="1"] .reader-image.is-split-wide {
+  clip-path: inset(0 50% 0 0);
 }
 
 @media (max-width: 1180px) and (min-width: 761px) {

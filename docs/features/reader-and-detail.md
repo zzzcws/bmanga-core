@@ -4,7 +4,34 @@ The public reader supports English, Simplified Chinese, and Japanese. These
 changes apply only to supported local image formats; they do not add online
 providers, downloads, PDF support, or access to another installation's data.
 
+## Moving through the library
+
+Choose paper, night, or system colors and a cover size in Reading settings.
+These preferences stay in the browser. The top bar switches directly between
+paper and night. Covers in view load first. A slow reading-position lookup
+can finish in the background without saving the provisional library page.
+
+Search the full series directory by chapter name or number. Previous and
+next chapter controls follow the readable edition of each chapter. When no
+next chapter remains, the ending card can offer up to four other readable works
+by the same creator from this library.
+
+On returning to a tab, the reader checks for a newer position on the same
+server. A matching work and page manifest are required. Use **Resume here**
+to move or dismiss the prompt to stay. An image that failed to load cannot
+advance the saved position.
+
 ## Layout and image quality
+
+- **Split wide pages** centers one half of a spread at a time, starting with
+  the right half. On a phone, **Tools** opens layout options and page jumps.
+- Prefetch is limited to two pages and adapts to page size and reading pace.
+  Data Saver and 2G hints disable it. Eligible recently viewed images can be
+  reused in memory for up to three minutes (four compressed pages, 6 MiB
+  total). Leaving the page clears that cache.
+- A failed directory load or detail render offers local recovery. If the
+  entire interface fails to render, use the reload or library link.
+
 
 - **Auto** is the default when no layout preference has been saved. A decoded
   page at least three times as tall as it is wide uses scrollable width fit;

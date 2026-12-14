@@ -180,3 +180,37 @@ export class ReaderPageCache<T> {
     }
   }
 }
+
+// Keep only compressed bytes of actually displayed pages. Never hold a
+// decoded bitmap or object URL past reader teardown.
+export class RecentReaderPages {
+  private pages = new Map<string, { blob: Blob; expires: number }>();
+  private readonly budget: number;
+  private readonly limit: number;
+
+  constructor(budget = 6 * 1024 * 1024, limit = 4) {
+    this.budget = budget;
+    this.limit = limit;
+  }
+
+  remember(key: string, blob: Blob, now = Date.now()) {
+    this.pages.delete(key);
+    if (!blob.size || blob.size > Math.min(this.budget, 3 * 1024 * 1024)) return;
+    this.pages.set(key, { blob, expires: now + 180_000 });
+    let bytes = 0;
+    for (const entry of this.pages.values()) bytes += entry.blob.size;
+    for (const [id, entry] of this.pages) {
+      if (bytes <= this.budget && this.pages.size <= this.limit) break;
+      bytes -= entry.blob.size;
+      this.pages.delete(id);
+    }
+  }
+
+  take(key: string, now = Date.now()) {
+    const hit = this.pages.get(key);
+    this.pages.delete(key);
+    return hit && hit.expires > now ? hit.blob : undefined;
+  }
+
+  clear() { this.pages.clear(); }
+}

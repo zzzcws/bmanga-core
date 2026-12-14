@@ -120,3 +120,18 @@ test("即使 loader 忽略取消，超时也会主动结算并只释放一次迟
   assert.deepEqual(disposed, ["late"]);
   assert.equal(cache.has("ignored-abort"), false);
 });
+
+test("reopening keeps a bounded window of compressed pages and expires old entries", async () => {
+  const { RecentReaderPages } = await import("../src/lib/readerPageCache.ts");
+  const cache = new RecentReaderPages(6, 2);
+  const bytes = new Blob(["page"]);
+  cache.remember("one", bytes, 0);
+  cache.remember("two", bytes, 1);
+  assert.equal(cache.take("one", 2), undefined);
+  assert.equal(cache.take("two", 2), bytes);
+  cache.remember("two", bytes, 3);
+  assert.equal(cache.take("two", 180003), undefined);
+  cache.remember("three", bytes);
+  cache.clear();
+  assert.equal(cache.take("three"), undefined);
+});

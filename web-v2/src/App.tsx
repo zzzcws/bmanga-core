@@ -57,13 +57,18 @@ import {
   SearchStart,
 } from "./components/BrowseChrome";
 import { DetailCoverFrame, DetailHeader, PersonalNoteEditor } from "./components/DetailChrome";
+import { AppearanceControl, useAppearance } from "./components/Appearance";
+import { ReaderRelated } from "./components/ReaderRelated";
+import { ReaderResume } from "./components/ReaderResume";
+import { DetailContent } from "./components/Recovery";
+import { PersonalMarkPanel } from "./components/PersonalMarkPanel";
 import { AsyncRegionBoundary } from "./components/AsyncRegionBoundary";
 import { RelatedWorks } from "./components/RelatedWorks";
 import { MetadataOverrideEditor } from "./components/MetadataOverrideEditor";
 import { RuntimeDiagnosticsLite } from "./components/RuntimeDiagnosticsLite";
 import { useI18n } from "./i18n";
 import { LOCALE_OPTIONS } from "./lib/locale";
-import { nextSeriesReadable } from "./lib/seriesOrder";
+import { previousSeriesReadable, nextSeriesReadable } from "./lib/seriesOrder";
 import { preferredScrollBehavior } from "./lib/motion";
 import { hasDiscoverAuxiliary, mergeDiscoverPayload, planDiscoverRequest } from "./lib/discoverState";
 import {
@@ -138,8 +143,8 @@ import {
   showReaderVisualLoading,
   shouldRefreshReaderChromeOnPointerMove,
 } from "./lib/readerInteraction";
-import { ReaderPageCache, ReaderPageCacheTimeoutError } from "./lib/readerPageCache";
-import { readerForwardPrefetchIndices } from "./lib/readerPrefetch";
+import { ReaderPageCache, ReaderPageCacheTimeoutError, RecentReaderPages } from "./lib/readerPageCache";
+import { ReaderPace, prefetchReaderWindow, readerForwardPrefetchIndices, readerPrefetchDepth, type ReaderConnectionHints } from "./lib/readerPrefetch";
 import {
   ReaderPreparationCache,
   safeReaderWarmIndex,
@@ -265,7 +270,6 @@ import {
 } from "./appShared";
 
 const SeriesDirectory = lazy(() => import("./components/SeriesDirectory").then((module) => ({ default: module.SeriesDirectory })));
-const PersonalMarkPanel = lazy(() => import("./components/PersonalMarkPanel").then((module) => ({ default: module.PersonalMarkPanel })));
 const LIBRARY_PAGE_HYDRATION_TIMEOUT_MS = 1200;
 const LIBRARY_PAGE_SYNC_DELAY_MS = 450;
 
@@ -385,6 +389,7 @@ function App() {
   const [favoritesSettledKey, setFavoritesSettledKey] = useState("");
   const [favoritesError, setFavoritesError] = useState("");
   const [favoritesRevision, setFavoritesRevision] = useState(0);
+  const appearance = useAppearance();
   const [readerFitPreference, setReaderFitPreference] = useState<ActiveReaderFitMode>(() => storedReaderFit(null));
   const [favoriteSavingIDs, setFavoriteSavingIDs] = useState<Set<string>>(() => new Set());
   const [noteDraft, setNoteDraft] = useState("");
@@ -441,9 +446,16 @@ function App() {
   const readerStageRef = useRef<HTMLDivElement | null>(null);
   const readerLoadAbortRef = useRef<AbortController | null>(null);
   const readerPageAbortRef = useRef<AbortController | null>(null);
+  const [recentPages] = useState(() => new RecentReaderPages());
+  useEffect(() => {
+    const clear = () => recentPages.clear();
+    window.addEventListener("pagehide", clear);
+    return () => { clear(); window.removeEventListener("pagehide", clear); };
+  }, [recentPages]);
+  const [readerPace] = useState(() => new ReaderPace());
   const readerPageCacheRef = useRef<ReaderPageCache<ReaderPageAsset> | null>(null);
   if (!readerPageCacheRef.current) {
-    readerPageCacheRef.current = new ReaderPageCache(loadReaderPageAsset, {
+    readerPageCacheRef.current = new ReaderPageCache((url, signal) => loadReaderPageAsset(url, signal, recentPages.take(url)), {
       dispose: (asset) => URL.revokeObjectURL(asset.objectURL),
       maxEntries: 4,
       timeoutMs: 25_000,
@@ -462,6 +474,7 @@ function App() {
   const readerPrefetchPlanRef = useRef<ReaderPagePrefetchPlan | null>(null);
   const readerPrefetchTimerRef = useRef<number | null>(null);
   const readerScrollTimerRef = useRef<number | null>(null);
+  const pendingScrollRef = useRef<{ base: string; readAt: string } | null>(null);
   const readerResizeTimerRef = useRef<number | null>(null);
   const readerScrollGeometryRef = useRef<ReaderScrollGeometry | null>(null);
   const readerResizeAnchorRef = useRef<ReaderResizeAnchor | null>(null);
@@ -536,7 +549,7 @@ function App() {
       }
     : null;
   const catalogCacheScopeID = catalogCacheScope ? catalogCacheScopeKey(catalogCacheScope) : "";
-  const catalogRequestKey = ((view === "library" && libraryPageStateReady && !libraryPageEntryRefreshing) || (view === "search" && searchQuery.trim()))
+  const catalogRequestKey = ((view === "library" && libraryPageStateReady) || (view === "search" && searchQuery.trim()))
     ? JSON.stringify([view, catalogMode, sort, offset, view === "search" ? searchQuery : "", catalogRevision, dataRevision])
     : "";
   const catalogCurrentCacheKey = catalogCacheScope && catalogRequestKey
@@ -546,7 +559,7 @@ function App() {
     ? catalogPageCacheRef.current.peek(catalogCurrentCacheKey)
     : undefined;
   const catalogPending = Boolean(catalogRequestKey && catalogSettledKey !== catalogRequestKey && !catalogCachedPage);
-  const libraryPageHydrating = view === "library" && (!libraryPageStateReady || libraryPageEntryRefreshing);
+  const libraryPageHydrating = view === "library" && !libraryPageStateReady;
   const catalogBusy = libraryPageHydrating || Boolean(catalogRequestKey && !catalogCachedPage && (catalogLoading || catalogPending));
   const catalogStateMatchesScope = Boolean(catalogCacheScopeID && catalogDisplayScopeID === catalogCacheScopeID);
   const catalogStatePage = catalogStateMatchesScope
@@ -601,7 +614,8 @@ function App() {
   const warmCatalogCovers = useCallback((items: CatalogItem[]) => {
     if (typeof Image === "undefined" || !shouldPrefetchReaderPages()) return;
     const size = (window.devicePixelRatio || 1) >= 1.5 ? 640 : 420;
-    for (const item of items.slice(0, 6)) {
+    if (document.hidden || uiRef.current?.reader || uiRef.current?.detail) return;
+    for (const item of items.slice(0, window.innerWidth < 761 ? 2 : 4)) {
       const id = itemCoverID(item);
       if (!id) continue;
       const url = coverUrl(id, size);
@@ -1152,7 +1166,9 @@ function App() {
     queueLibraryPageStartupState(route, scopes);
   }, [applyLibraryPageCanonicalState, commitBrowseTransition, initialBrowse, queueLibraryPageStartupState]);
 
+  const initialPageRead = useRef(false);
   const refreshLibraryPageState = useCallback((): Promise<boolean> => {
+    if (initialPageRead.current) return Promise.resolve(false);
     if (libraryPageRefreshRef.current) return libraryPageRefreshRef.current;
     const task = (async () => {
       if ((libraryPagePendingRef.current || []).length || libraryPageStartupMutationRef.current) {
@@ -1160,7 +1176,7 @@ function App() {
         if ((libraryPagePendingRef.current || []).length || libraryPageStartupMutationRef.current) return false;
       }
       try {
-        const response = await getLibraryPageState();
+        const response = await getLibraryPageState({ signal: AbortSignal.timeout(10_000) });
         const state = parseLibraryPageState(response.state);
         // A local navigation may have been queued while this GET was in flight.
         // Let that newer event flush instead of briefly replacing it with stale remote state.
@@ -1191,7 +1207,8 @@ function App() {
 
   useEffect(() => {
     const controller = new AbortController();
-    const timeout = window.setTimeout(() => controller.abort(), LIBRARY_PAGE_HYDRATION_TIMEOUT_MS);
+    const timeout = window.setTimeout(() => controller.abort(), 10_000);
+    let displayTimer: number | undefined;
     let active = true;
     let startupRetryTimer: number | null = null;
     const hydrate = async () => {
@@ -1237,6 +1254,12 @@ function App() {
         window.clearTimeout(timeout);
         return;
       }
+      // Display the remembered shelf without manufacturing a page turn. Keep
+      // the original read alive so a late server position can still win.
+      initialPageRead.current = true;
+      displayTimer = window.setTimeout(() => {
+        if (active) setLibraryPageStateReady(true);
+      }, initialBrowse.offset > 0 && !explicit ? 700 : LIBRARY_PAGE_HYDRATION_TIMEOUT_MS);
       try {
         const response = await getLibraryPageState({ signal: controller.signal });
         if (!active) return;
@@ -1275,13 +1298,19 @@ function App() {
         }, LIBRARY_PAGE_SYNC_DELAY_MS + 350);
       } finally {
         window.clearTimeout(timeout);
-        if (active) setLibraryPageStateReady(true);
+        window.clearTimeout(displayTimer);
+        if (active) {
+          initialPageRead.current = false;
+          setLibraryPageStateReady(true);
+        }
       }
     };
     void hydrate();
     return () => {
       active = false;
       window.clearTimeout(timeout);
+      initialPageRead.current = false;
+      window.clearTimeout(displayTimer);
       if (startupRetryTimer !== null) window.clearTimeout(startupRetryTimer);
       controller.abort();
     };
@@ -1442,6 +1471,7 @@ function App() {
     if (readerChromeTimerRef.current !== null) window.clearTimeout(readerChromeTimerRef.current);
     if (readerSuppressClickTimerRef.current !== null) window.clearTimeout(readerSuppressClickTimerRef.current);
     readerScrollTimerRef.current = null;
+    pendingScrollRef.current = null;
     readerResizeTimerRef.current = null;
     readerChromeTimerRef.current = null;
     readerPointerMoveAtRef.current = 0;
@@ -1466,8 +1496,10 @@ function App() {
     const liveGeometry = readerStageScrollGeometry(stage);
     const previousGeometry = readerScrollGeometryRef.current;
     readerScrollGeometryRef.current = readerScrollGeometryBeforeResize(previousGeometry, liveGeometry);
+    const pending = pendingScrollRef.current;
     return {
       ...current,
+      readAt: pending?.base === current.readAt ? pending.readAt : current.readAt,
       stageScrollTop: Math.max(0, Math.round(liveGeometry.scrollTop)),
       stageScrollLeft: Math.max(0, Math.round(liveGeometry.scrollLeft)),
     };
@@ -2919,6 +2951,7 @@ function App() {
     context: ReaderContext = {},
   ) => {
     cancelReaderRequests({ preservePageCache: true });
+    const openedAt = nextProgressTimestamp();
     const session = readerSessionRef.current + 1;
     readerSessionRef.current = session;
     const controller = new AbortController();
@@ -2993,6 +3026,7 @@ function App() {
         item,
         pages,
         index: start,
+        readAt: openedAt,
         requestedIndex: start,
         savedIndex: calibration ? -1 : numberValue(saved?.index, -1),
         imageURL: "",
@@ -3155,7 +3189,8 @@ function App() {
   }, [applyProgressState]);
 
   const persistReader = useCallback(async (current: ReaderState, options: PersistReaderOptions = {}): Promise<ReadingProgress | null> => {
-    if (current.calibration && !options.force) return null;
+    if ((current.calibration && !options.force) || !current.imageURL || current.imageLoading ||
+        current.error || current.restoreScroll || current.requestedIndex !== current.index) return null;
     const candidateID = current.item.candidate_id;
     const manifestID = String(current.pages.page_manifest_id || current.pages.manifest_hash || "unknown");
     const saveKey = `${candidateID}\u0000${manifestID}`;
@@ -3172,7 +3207,8 @@ function App() {
       && !current.error
       && (!currentSplitWide || current.splitPanel >= 1)
       && readerScrollablePageFinished(scrollableWidthLayout, current.ending, liveGeometry);
-    const signature = [current.index, current.pages.count, completed ? 1 : 0, current.fitMode, currentSplitWide ? current.splitPanel : 0, liveScrollTop, liveScrollLeft].join(":");
+    // A resize, tab suspension or delayed decode is not a new reading event.
+    const signature = current.readAt;
     if (!options.force && readerSaveSignatureRef.current.get(saveKey) === signature) return null;
     readerSaveSignatureRef.current.set(saveKey, signature);
     const payload: ProgressSavePayload = {
@@ -3186,7 +3222,7 @@ function App() {
       reader_split_panel: currentSplitWide ? current.splitPanel : 0,
       stage_scroll_top: liveScrollTop,
       stage_scroll_left: liveScrollLeft,
-      updated_at: nextProgressTimestamp(),
+      updated_at: current.readAt,
     };
     const pending = enqueuePendingProgress(payload, current.item.work_identity_id);
     setPendingProgressTotal(pending.logicalPendingCount);
@@ -3265,12 +3301,16 @@ function App() {
     const candidateID = reader.item.candidate_id;
     const manifestID = String(reader.pages.page_manifest_id || reader.pages.manifest_hash || "unknown");
     setReader((current) => current?.item.candidate_id === candidateID ? { ...current, calibrationSaving: true } : current);
-    const confirmed = { ...reader, calibration: null, calibrationSaving: true, savedIndex: -1 };
+    const confirmed = { ...reader, readAt: nextProgressTimestamp(), calibration: null, calibrationSaving: true, savedIndex: -1 };
     const progress = await persistReader(confirmed, { force: true });
     setReader((current) => {
       if (!current || current.item.candidate_id !== candidateID || String(current.pages.page_manifest_id || current.pages.manifest_hash || "unknown") !== manifestID) return current;
       return progress
-        ? { ...current, calibration: null, calibrationSaving: false, stalePending: undefined, savedIndex: numberValue(progress.index, reader.index) }
+        ? {
+          ...current, calibration: null, calibrationSaving: false, stalePending: undefined,
+          readAt: current.readAt === reader.readAt ? confirmed.readAt : current.readAt,
+          savedIndex: numberValue(progress.index, reader.index),
+        }
         : { ...current, calibrationSaving: false };
     });
   }, [persistReader, reader]);
@@ -3323,6 +3363,7 @@ function App() {
     setReader({
       ...current,
       requestedIndex: target,
+      readAt: nextProgressTimestamp(),
       pageRevision: retry || target === current.requestedIndex ? current.pageRevision + 1 : current.pageRevision,
       imageLoading: true,
       error: "",
@@ -3336,7 +3377,7 @@ function App() {
     if (revealChrome) revealReaderChrome();
   }, [revealReaderChrome]);
 
-  const openNextReader = useCallback((explicit?: WorkSummary) => {
+  const openNextReader = useCallback((explicit?: WorkSummary, related = false) => {
     const current = uiRef.current?.reader;
     const next = explicit || current?.nextItem;
     if (!current || !next?.can_read) return;
@@ -3345,7 +3386,7 @@ function App() {
     const seriesDetail = detailRef.current?.kind === "series" && (!current.seriesID || detailRef.current.data.series.group_id === current.seriesID)
       ? detailRef.current.data
       : current.seriesID ? seriesDetailResolvedRef.current.get(current.seriesID) : undefined;
-    const context: ReaderContext = {
+    const context: ReaderContext = related ? {} : {
       seriesID: current.seriesID,
       nextItem: seriesDetail ? nextSeriesReadable(seriesDetail, next.candidate_id) : undefined,
     };
@@ -3377,6 +3418,7 @@ function App() {
     if (panelStep.handled) {
       const next = {
         ...current,
+        readAt: nextProgressTimestamp(),
         splitPanel: panelStep.panel,
         requestedSplitPanel: panelStep.panel,
         chromeVisible: revealChrome ? true : current.chromeVisible,
@@ -3389,7 +3431,7 @@ function App() {
     const base = current.requestedIndex;
     if (direction > 0 && base >= current.pages.count - 1) {
       if (current.index >= current.pages.count - 1 && !current.imageLoading) {
-        const completed = readerWithLiveScroll({ ...current, ending: true, chromeVisible: true });
+        const completed = readerWithLiveScroll({ ...current, readAt: nextProgressTimestamp(), ending: true, chromeVisible: true });
         setReader(completed);
         void persistReaderRef.current(completed, { silent: true });
         revealReaderChrome(true);
@@ -3437,6 +3479,7 @@ function App() {
     // 整页 → 适宽 switch on phones.
     const next = {
       ...current,
+      readAt: nextProgressTimestamp(),
       fitMode: mode,
       splitPanel: 0 as const,
       requestedSplitPanel: 0 as const,
@@ -3464,20 +3507,28 @@ function App() {
     const liveGeometry = readerStageScrollGeometry(stage);
     const previousGeometry = readerScrollGeometryRef.current;
     readerScrollGeometryRef.current = readerScrollGeometryBeforeResize(previousGeometry, liveGeometry);
+    if (readerResizeAnchorRef.current || readerResizeTimerRef.current !== null ||
+        (Math.round(liveGeometry.scrollTop) === current.stageScrollTop &&
+         Math.round(liveGeometry.scrollLeft) === current.stageScrollLeft)) return;
     if (readerScrollTimerRef.current !== null) window.clearTimeout(readerScrollTimerRef.current);
+    // Record intent immediately for close/pagehide, without rendering on every scroll frame.
+    const pending = { base: current.readAt, readAt: nextProgressTimestamp() };
+    pendingScrollRef.current = pending;
     readerScrollTimerRef.current = window.setTimeout(() => {
+      readerScrollTimerRef.current = null;
+      pendingScrollRef.current = null;
       const latest = uiRef.current?.reader;
       const latestStage = readerStageRef.current;
-      if (!latest || !latestStage || latest.restoreScroll || !readerStageImageReady(latestStage, latest)
+      if (!latest || latest.readAt !== pending.base || !latestStage || latest.restoreScroll || !readerStageImageReady(latestStage, latest)
         || !readerUsesScrollableWidthLayout(latest.fitMode, latest.imageNaturalWidth, latest.imageNaturalHeight)) return;
       const scrolled = {
         ...latest,
+        readAt: pending.readAt,
         stageScrollTop: Math.max(0, Math.round(latestStage.scrollTop)),
         stageScrollLeft: Math.max(0, Math.round(latestStage.scrollLeft)),
       };
       setReader(scrolled);
       void persistReaderRef.current(scrolled, { silent: true });
-      readerScrollTimerRef.current = null;
     }, 460);
   }, []);
 
@@ -3609,7 +3660,7 @@ function App() {
       if (!observer) window.removeEventListener("resize", scheduleMeasure);
       if (frame) window.cancelAnimationFrame(frame);
     };
-  }, [reader?.fitMode, reader?.item.candidate_id]);
+  }, [reader?.fitMode, reader?.item.candidate_id, reader?.chromeVisible]);
 
   useEffect(() => {
     if (!readerCandidateID || !readerManifestID || readerRequestedIndex < 0 || readerEnding) return undefined;
@@ -3635,6 +3686,7 @@ function App() {
     const load = async () => {
       try {
         if (!pageCache) throw new Error(tr("阅读缓存尚未准备好。", "The reader cache is not ready yet.", "リーダーキャッシュの準備ができていません。"));
+        const requestedAt = performance.now();
         let asset = await pageCache.load(requestedURL);
         if (controller.signal.aborted) return;
         if (readerFitMode === "auto") {
@@ -3662,9 +3714,15 @@ function App() {
           || latest.pageRevision !== readerPageRevision
           || latest.fitMode !== readerFitMode
           || latest.ending) return;
+        if (asset.reusable && !document.hidden) recentPages.remember(requestedURL, asset.reusable);
         readerImageCacheKeyRef.current = requestedURL;
         readerImageURLRef.current = asset.objectURL;
+        const pace = readerPace.observe(readerManifestID, readerRequestedIndex,
+          requestedAt, performance.now(), asset.fetchMs, asset.transfer);
+        const connection = (navigator as Navigator & { connection?: ReaderConnectionHints }).connection;
         const displayedImagePlan: ReaderPagePrefetchPlan = {
+          depth: Math.min(preserveSource ? 1 : pace.depth, readerPrefetchDepth(asset.width, asset.height, connection)),
+          staggerMs: pace.staggerMs,
           cacheKey: requestedURL,
           candidateID: readerCandidateID,
           count: latest.pages.count,
@@ -3844,25 +3902,15 @@ function App() {
     pageCache.setPinnedKey(plan.cacheKey);
     if (!shouldPrefetchReaderPages()) return undefined;
 
-    const forwardIndices = readerForwardPrefetchIndices(
-      plan.index,
-      plan.count,
-      plan.preserveSource ? 1 : 2,
-    );
-    void forwardIndices.reduce<Promise<void>>(
-      (previous, index) => previous.then(async () => {
-        const nextURL = pageUrl(
-          plan.candidateID,
-          index,
-          plan.pageManifestID,
-          plan.imageMax,
-          plan.preserveSource,
-          plan.constrainWidth,
-        );
-        await pageCache.load(nextURL);
-      }),
-      Promise.resolve(),
-    ).catch(() => undefined);
+    if (reader.calibration || document.hidden || reader.ending) return;
+    const windowKeys = readerForwardPrefetchIndices(plan.index, plan.count, plan.depth)
+      .map(index => pageUrl(plan.candidateID, index, plan.pageManifestID,
+        plan.imageMax, plan.preserveSource, plan.constrainWidth));
+    void prefetchReaderWindow(windowKeys, key => pageCache.load(key), {
+      staggerMs: plan.staggerMs,
+      isCurrent: () => !document.hidden && readerDisplayedImagePlanRef.current === plan
+        && uiRef.current?.reader?.requestedIndex === plan.index && !uiRef.current.reader.imageLoading,
+    });
     if (readerPrefetchTimerRef.current !== null) window.clearTimeout(readerPrefetchTimerRef.current);
     if (plan.index > 0) {
       const previousURL = pageUrl(
@@ -3955,8 +4003,9 @@ function App() {
       seriesDetailResolvedRef.current.set(seriesID, data);
       if (!active) return;
       const nextItem = nextSeriesReadable(data, candidateID);
+      const previousItem = previousSeriesReadable(data, candidateID);
       setReader((current) => current?.seriesID === seriesID && current.item.candidate_id === candidateID
-        ? { ...current, nextItem }
+        ? { ...current, nextItem, previousItem }
         : current,
       );
     }).catch(() => undefined);
@@ -4218,6 +4267,7 @@ function App() {
             </div>
             <output aria-live="polite">{tr("当前界面：{language}", "Interface: {language}", "表示言語：{language}", { language: LOCALE_OPTIONS.find((option) => option.id === locale)?.label || locale })}</output>
           </section>
+          <AppearanceControl {...appearance} />
           <section className="settings-reader-card" aria-labelledby="reader-preference-title">
             <span>{tr("阅读布局", "READING LAYOUT", "読書レイアウト")}</span>
             <h2 id="reader-preference-title">{tr("默认阅读布局", "Default reader layout", "既定の表示レイアウト")}</h2>
@@ -4385,36 +4435,17 @@ function App() {
         ) : null}
       </section>
     );
-  }, [activateView, catalogBusy, catalogHasPresentationPage, catalogMode, catalogPageReady, catalogPresentationItems, catalogPresentationOffset, catalogPresentationTotal, catalogShowingStale, catalogVisibleError, changeCatalogMode, changeCatalogPage, changeCatalogSort, changeDiscoverMode, changeFavoritesPage, changeReaderFitPreference, clearSearch, continueError, continueLoading, continueTarget, continuedHero, discover, discoverError, discoverErrorKind, discoverLoading, discoverMode, discoverModeInfo, favorites, favoritesBusy, favoritesError, favoritesLoading, favoritesOffset, favoritesPage, favoritesPageReady, favoritesPages, favoritesTotal, hero, heroDetail, heroMode, history, historyError, historyLoading, homeHeroError, homeHeroLoading, libraryPageEntryRefreshing, libraryPageStateConfirmed, libraryPageStateReady, locale, offset, openDetail, openRandomDiscoverWork, openReader, page, pages, randomOpening, readerFitPreference, recent, recentError, recentLoading, retryCatalogPage, retryFavoritesPage, returnToMy, searchDraft, searchQuery, sort, totalWorks, view, visibleItems, visibleItemsOffset]);
+  }, [appearance, activateView, catalogBusy, catalogHasPresentationPage, catalogMode, catalogPageReady, catalogPresentationItems, catalogPresentationOffset, catalogPresentationTotal, catalogShowingStale, catalogVisibleError, changeCatalogMode, changeCatalogPage, changeCatalogSort, changeDiscoverMode, changeFavoritesPage, changeReaderFitPreference, clearSearch, continueError, continueLoading, continueTarget, continuedHero, discover, discoverError, discoverErrorKind, discoverLoading, discoverMode, discoverModeInfo, favorites, favoritesBusy, favoritesError, favoritesLoading, favoritesOffset, favoritesPage, favoritesPageReady, favoritesPages, favoritesTotal, hero, heroDetail, heroMode, history, historyError, historyLoading, homeHeroError, homeHeroLoading, libraryPageEntryRefreshing, libraryPageStateConfirmed, libraryPageStateReady, locale, offset, openDetail, openRandomDiscoverWork, openReader, page, pages, randomOpening, readerFitPreference, recent, recentError, recentLoading, retryCatalogPage, retryFavoritesPage, returnToMy, searchDraft, searchQuery, sort, totalWorks, view, visibleItems, visibleItemsOffset]);
 
   const closeDetailOnBackdrop = (event: MouseEvent<HTMLDivElement>) => {
     if (event.target === event.currentTarget && !detailBusy) closeDetail();
   };
 
-  const seriesProgressReady = detail?.kind === "series" && detail.progressState === "ready";
-  const seriesProgressLoading = detail?.kind === "series" && detail.progressState !== "ready" && detail.progressState !== "error";
-  const seriesProgressLabel = seriesProgressLoading
-    ? tr("核对中", "Checking", "確認中")
-    : tr("待核对", "Unconfirmed", "未確認");
-  const seriesReaderTarget = detail?.kind === "series" ? seriesContinueItem(detail.data, detail.progress, seriesProgressReady) : undefined;
-  const seriesReaderNextItem = detail?.kind === "series" && seriesReaderTarget
-    ? nextSeriesReadable(detail.data, seriesReaderTarget.candidate_id)
-    : undefined;
-  const seriesReaderProgress = detail?.kind === "series" && seriesReaderTarget && detail.progress?.candidate_id === seriesReaderTarget.candidate_id
-    ? detail.progress
-    : seriesReaderTarget ? progressFor(seriesReaderTarget) : null;
-  const seriesAggregate = detail?.kind === "series" ? seriesAggregateProgress(detail.data) : null;
   const searchShortcutLabel = typeof navigator !== "undefined" && /Mac|iPhone|iPad|iPod/i.test(navigator.platform)
     ? "⌘ K"
     : "Ctrl K";
   const browseSurfaceInert = detailLayerOpen;
-  const detailWorkCreators = detail?.kind === "work" ? workCreatorNames(detail.data) : [];
-  const detailWorkSeries = detail?.kind === "work" ? workSeriesNames(detail.data) : [];
-  const detailWorkLanguages = detail?.kind === "work" ? workLanguageNames(detail.data) : [];
-  const detailWorkTranslations = detail?.kind === "work" ? workTranslationNames(detail.data) : [];
-  const detailRelatedEditionItems = detail?.kind === "work" ? uniqueRelatedWorks(detail.data.related?.editions, detail.data.work.candidate_id) : [];
-  const detailRelatedSeriesItems = detail?.kind === "work" ? uniqueRelatedWorks(detail.data.related?.series, detail.data.work.candidate_id) : [];
-  const detailRelatedCreatorItems = detail?.kind === "work" ? uniqueRelatedWorks(detail.data.related?.creators, detail.data.work.candidate_id) : [];
+
 
   return (
     <div className="app-shell">
@@ -4438,10 +4469,13 @@ function App() {
         <header className="topbar">
           <span className="room-title location-label">{tr("私人书架", "Private shelf", "非公開の本棚")}</span>
           <form className="search" role="search" onSubmit={submitSearch}>
-            <input ref={searchRef} value={searchDraft} onChange={(event) => setSearchDraft(event.target.value)} placeholder={tr("搜索作品、作者或汉化组", "Search works, creators, or translation groups", "作品、作者、翻訳グループを検索")} aria-label={tr("搜索作品、作者或汉化组", "Search works, creators, or translation groups", "作品、作者、翻訳グループを検索")} />
+            <input ref={searchRef} enterKeyHint="search" value={searchDraft} onChange={(event) => setSearchDraft(event.target.value)} placeholder={tr("书名、作者或汉化组", "Title, creator or group", "タイトル・作者・翻訳者")} aria-label={tr("搜索作品、作者或汉化组", "Search works, creators, or translation groups", "作品、作者、翻訳グループを検索")} />
             <kbd>{searchShortcutLabel}</kbd>
           </form>
-          <span className="local-only">{tr("私人部署", "PRIVATE DEPLOYMENT", "非公開環境")} <i>{tr("漫", "BM", "漫")}</i></span>
+          <button className="theme-shortcut" type="button" aria-label={tr("切换昼夜配色", "Toggle night theme", "夜間テーマを切り替え")}
+            onClick={() => appearance.update({ theme: document.documentElement.dataset.theme === "night" ? "paper" : "night" })}>
+            <span aria-hidden="true">☾</span><span aria-hidden="true">☀</span>
+          </button>
         </header>
         <div className="page-content">{content}</div>
       </main>
@@ -4450,103 +4484,127 @@ function App() {
         {localizedNavItems.map((item) => { const active = view === item.id || (item.id === "my" && view === "settings"); return <button type="button" className={active ? "active" : ""} aria-current={active ? "page" : undefined} onClick={() => activateView(item.id)} key={item.id}><span>{item.index}</span>{item.label}</button>; })}
       </nav>
 
-      {detailLoading && !detail ? <div className="detail-overlay detail-loading-overlay" onMouseDown={(event) => { if (event.target === event.currentTarget) closeDetail(); }}><section className="detail-loading-card" role="dialog" aria-modal="true" aria-label={tr("正在打开作品", "Opening work", "作品を開いています")}><button ref={detailLoadingCloseRef} type="button" aria-label={tr("取消打开作品", "Cancel opening work", "作品を開くのを中止")} onClick={closeDetail}>×</button><span className="eyebrow">{tr("正在打开馆藏", "OPENING THE ARCHIVE", "アーカイブを開いています")}</span>{detailIntent ? <div className="detail-opening-preview"><Cover item={detailIntent} size={480} eager /><strong>{cleanTitle(itemTitle(detailIntent, locale))}</strong></div> : null}<Status>{tr("正在读取目录与标记…", "Loading the directory and marks…", "目次とマークを読み込み中…")}</Status><small>{tr("按 Esc 可取消", "Press Esc to cancel", "Escでキャンセル")}</small></section></div> : null}
-      {detailError ? <div className="toast error" role="alert"><span>{detailError}</span>{readerRetryIntent ? <button type="button" onClick={() => { const { item, requestedIndex, ...context } = readerRetryIntent; setDetailError(""); setReaderRetryIntent(null); openReader(item, requestedIndex, context); }}>{tr("重试打开", "Try opening again", "もう一度開く")}</button> : null}<button type="button" onClick={() => { setDetailError(""); setReaderRetryIntent(null); }}>{tr("关闭", "Close", "閉じる")}</button></div> : null}
-      {detail ? (
-        <div className="detail-overlay" onMouseDown={closeDetailOnBackdrop}>
+      {detailLayerOpen ? <div className="detail-overlay" onMouseDown={closeDetailOnBackdrop}>
+        {!detail ? <section className="detail-panel pending-detail" role="dialog" aria-modal="true" aria-busy="true" aria-label={tr("正在打开作品", "Opening work", "作品を開いています")}><div className="detail-loading-card"><button ref={detailLoadingCloseRef} type="button" aria-label={tr("取消打开作品", "Cancel opening work", "作品を開くのを中止")} onClick={closeDetail}>×</button><span className="eyebrow">{tr("正在打开馆藏", "OPENING THE ARCHIVE", "アーカイブを開いています")}</span>{detailIntent ? <div className="detail-opening-preview"><Cover item={detailIntent} size={480} eager /><strong>{cleanTitle(itemTitle(detailIntent, locale))}</strong></div> : null}<Status>{tr("正在读取目录与标记…", "Loading the directory and marks…", "目次とマークを読み込み中…")}</Status><small>{tr("按 Esc 可取消", "Press Esc to cancel", "Escでキャンセル")}</small></div></section> : (
           <section ref={detailPanelRef} className="detail-panel" role="dialog" aria-modal="true" aria-hidden={readerLayerOpen ? true : undefined} inert={readerLayerOpen ? true : undefined} aria-labelledby="detail-heading" data-note-dirty={noteDirty ? "true" : "false"}>
-            <DetailHeader ref={detailCloseRef} kind={detail.kind} title={cleanTitle(detail.kind === "work" ? itemTitle(detail.data.work, locale) : itemTitle(detail.data.series, locale))} busy={detailBusy} onClose={closeDetail} />
-            {detail.kind === "work" ? (
-              <div ref={detailScrollRef} className="detail-body detail-work">
-                <div className="detail-work-intro detail-summary">
-                  <DetailCoverFrame kind={tr("类型 · {kind}", "Type · {kind}", "種類 · {kind}", { kind: itemKindDisplayLabel(detail.data.work, locale) })} state={progressFor(detail.data.work) ? `${tr("已读", "READ", "既読")} ${Math.round(progressFor(detail.data.work)!.percent)}%` : tr("未读", "UNREAD", "未読")}>
-                    <Cover item={detail.data.work} size={1200} eager />
-                  </DetailCoverFrame>
-                  <div className="detail-copy">
-                    <span className="eyebrow">{tr("馆藏条目", "CATALOGUE ENTRY", "カタログ項目")}</span>
-                    <h1 id="detail-heading">{cleanTitle(itemTitle(detail.data.work, locale))}</h1>
-                    {detailWorkCreators.length || detailWorkSeries.length || detailWorkLanguages.length || detailWorkTranslations.length || detailRelatedEditionItems.length ? (
-                      <dl className="detail-identities" aria-label={tr("作品元数据", "Work metadata", "作品メタデータ")}>
-                        {detailRelatedEditionItems.length ? <div><dt>{tr("其他版本", "Other editions", "別の版")}</dt><dd><button type="button" onClick={() => focusRelatedSection("detail-related-editions-title")}>{tr("查看 {count} 本同作品版本", "View {count} other edition(s)", "同じ作品の別版を{count}件見る", { count: detailRelatedEditionItems.length })}</button></dd></div> : null}
-                        {detailWorkCreators.length ? <div><dt>{tr("作者／社团", "Creator / circle", "作者／サークル")}</dt><dd><span>{detailWorkCreators.join(" · ")}</span>{detailRelatedCreatorItems.length ? <button type="button" onClick={() => focusRelatedSection("detail-related-creators-title")}>{tr("查看同作者作品", "View works by this creator", "同じ作者の作品を見る")}</button> : null}</dd></div> : null}
-                        {detailWorkSeries.length ? <div><dt>{tr("系列", "Series", "シリーズ")}</dt><dd><span>{detailWorkSeries.join(" · ")}</span>{detailRelatedSeriesItems.length ? <button type="button" onClick={() => focusRelatedSection("detail-related-series-title")}>{tr("查看同系列作品", "View works in this series", "同じシリーズの作品を見る")}</button> : null}</dd></div> : null}
-                        {detailWorkLanguages.length ? <div><dt>{tr("语言", "Language", "言語")}</dt><dd><span>{detailWorkLanguages.join(" · ")}</span></dd></div> : null}
-                        {detailWorkTranslations.length ? <div><dt>{tr("汉化／翻译", "Translation", "翻訳")}</dt><dd><span>{detailWorkTranslations.join(" · ")}</span></dd></div> : null}
-                      </dl>
-                    ) : null}
-                    <MetricLedger
-                      className="detail-metric-ledger"
-                      label={tr("作品信息", "Work information", "作品情報")}
-                      items={[
-                        { label: tr("可读页数", "Readable pages", "読めるページ"), value: numberValue(detail.data.work.readable_page_count) ? number(numberValue(detail.data.work.readable_page_count)) : "—" },
-                        { label: tr("馆藏", "Library", "ライブラリ"), value: detail.data.work.display_library_name || detail.data.work.library_name || tr("本地", "Local", "ローカル") },
-                        { label: tr("阅读进度", "Reading progress", "読書進捗"), value: progressFor(detail.data.work) ? `${Math.round(progressFor(detail.data.work)!.percent)}%` : tr("未读", "Unread", "未読") },
-                      ]}
-                    />
-                    <div className="detail-actions">
-                      <button className="button primary" type="button" disabled={!detail.data.work.can_read} onClick={() => openReader(detail.data.work, progressFor(detail.data.work)?.completed ? 0 : undefined, { seriesID: detail.data.series?.[0]?.group_id || undefined })}>{progressFor(detail.data.work)?.completed ? tr("重新阅读", "Read again", "もう一度読む") : progressFor(detail.data.work) ? tr("继续阅读", "Continue reading", "続きを読む") : tr("开始阅读", "Start reading", "読み始める")} <span>→</span></button>
-                      <button className={`button favorite-button ${favoriteFor(detail.data.work, detail.data.mark) ? "active" : ""}`} type="button" aria-pressed={favoriteFor(detail.data.work, detail.data.mark)} disabled={favoriteSavingIDs.has(detail.data.work.candidate_id)} onClick={() => { const current = favoriteFor(detail.data.work, detail.data.mark); void changeFavorite(detail.data.work, !current, current); }}>{favoriteSavingIDs.has(detail.data.work.candidate_id) ? tr("保存中…", "Saving…", "保存中…") : favoriteFor(detail.data.work, detail.data.mark) ? tr("已收藏", "Favorited", "お気に入り済み") : tr("收藏", "Favorite", "お気に入り")}</button>
+            <AsyncRegionBoundary resetKey={`detail-${detail.kind}-${detailTargetID}`}
+              title={tr("无法显示详情", "Details unavailable", "詳細を表示できません")}
+              copy={tr("可以关闭详情继续浏览，或重新加载页面。", "Close to keep browsing, or reload this page.", "閉じて本棚に戻るか、ページを再読み込みしてください。")}
+              close={{ label: tr("关闭详情", "Close details", "詳細を閉じる"), action: closeDetail }}>
+              <DetailContent>{() => {
+                const seriesProgressReady = detail?.kind === "series" && detail.progressState === "ready";
+                const seriesProgressLoading = detail?.kind === "series" && detail.progressState !== "ready" && detail.progressState !== "error";
+                const seriesProgressLabel = seriesProgressLoading
+                  ? tr("核对中", "Checking", "確認中")
+                  : tr("待核对", "Unconfirmed", "未確認");
+                const seriesReaderTarget = detail?.kind === "series" ? seriesContinueItem(detail.data, detail.progress, seriesProgressReady) : undefined;
+                const seriesReaderNextItem = detail?.kind === "series" && seriesReaderTarget
+                  ? nextSeriesReadable(detail.data, seriesReaderTarget.candidate_id)
+                  : undefined;
+                const seriesReaderProgress = detail?.kind === "series" && seriesReaderTarget && detail.progress?.candidate_id === seriesReaderTarget.candidate_id
+                  ? detail.progress
+                  : seriesReaderTarget ? progressFor(seriesReaderTarget) : null;
+                const seriesAggregate = detail?.kind === "series" ? seriesAggregateProgress(detail.data) : null;
+                const detailWorkCreators = detail?.kind === "work" ? workCreatorNames(detail.data) : [];
+                const detailWorkSeries = detail?.kind === "work" ? workSeriesNames(detail.data) : [];
+                const detailWorkLanguages = detail?.kind === "work" ? workLanguageNames(detail.data) : [];
+                const detailWorkTranslations = detail?.kind === "work" ? workTranslationNames(detail.data) : [];
+                const detailRelatedEditionItems = detail?.kind === "work" ? uniqueRelatedWorks(detail.data.related?.editions, detail.data.work.candidate_id) : [];
+                const detailRelatedSeriesItems = detail?.kind === "work" ? uniqueRelatedWorks(detail.data.related?.series, detail.data.work.candidate_id) : [];
+                const detailRelatedCreatorItems = detail?.kind === "work" ? uniqueRelatedWorks(detail.data.related?.creators, detail.data.work.candidate_id) : [];
+                return <>
+                  <DetailHeader ref={detailCloseRef} kind={detail.kind} title={cleanTitle(detail.kind === "work" ? itemTitle(detail.data.work, locale) : itemTitle(detail.data.series, locale))} busy={detailBusy} onClose={closeDetail} />
+                  {detail.kind === "work" ? (
+                    <div ref={detailScrollRef} className="detail-body detail-work">
+                      <div className="detail-work-intro detail-summary">
+                        <DetailCoverFrame kind={tr("类型 · {kind}", "Type · {kind}", "種類 · {kind}", { kind: itemKindDisplayLabel(detail.data.work, locale) })} state={progressFor(detail.data.work) ? `${tr("已读", "READ", "既読")} ${Math.round(progressFor(detail.data.work)!.percent)}%` : tr("未读", "UNREAD", "未読")}>
+                          <Cover item={detail.data.work} size={1200} eager />
+                        </DetailCoverFrame>
+                        <div className="detail-copy">
+                          <span className="eyebrow">{tr("馆藏条目", "CATALOGUE ENTRY", "カタログ項目")}</span>
+                          <h1 id="detail-heading">{cleanTitle(itemTitle(detail.data.work, locale))}</h1>
+                          {detailWorkCreators.length || detailWorkSeries.length || detailWorkLanguages.length || detailWorkTranslations.length || detailRelatedEditionItems.length ? (
+                            <dl className="detail-identities" aria-label={tr("作品元数据", "Work metadata", "作品メタデータ")}>
+                              {detailRelatedEditionItems.length ? <div><dt>{tr("其他版本", "Other editions", "別の版")}</dt><dd><button type="button" onClick={() => focusRelatedSection("detail-related-editions-title")}>{tr("查看 {count} 本同作品版本", "View {count} other edition(s)", "同じ作品の別版を{count}件見る", { count: detailRelatedEditionItems.length })}</button></dd></div> : null}
+                              {detailWorkCreators.length ? <div><dt>{tr("作者／社团", "Creator / circle", "作者／サークル")}</dt><dd><span>{detailWorkCreators.join(" · ")}</span>{detailRelatedCreatorItems.length ? <button type="button" onClick={() => focusRelatedSection("detail-related-creators-title")}>{tr("查看同作者作品", "View works by this creator", "同じ作者の作品を見る")}</button> : null}</dd></div> : null}
+                              {detailWorkSeries.length ? <div><dt>{tr("系列", "Series", "シリーズ")}</dt><dd><span>{detailWorkSeries.join(" · ")}</span>{detailRelatedSeriesItems.length ? <button type="button" onClick={() => focusRelatedSection("detail-related-series-title")}>{tr("查看同系列作品", "View works in this series", "同じシリーズの作品を見る")}</button> : null}</dd></div> : null}
+                              {detailWorkLanguages.length ? <div><dt>{tr("语言", "Language", "言語")}</dt><dd><span>{detailWorkLanguages.join(" · ")}</span></dd></div> : null}
+                              {detailWorkTranslations.length ? <div><dt>{tr("汉化／翻译", "Translation", "翻訳")}</dt><dd><span>{detailWorkTranslations.join(" · ")}</span></dd></div> : null}
+                            </dl>
+                          ) : null}
+                          <MetricLedger
+                            className="detail-metric-ledger"
+                            label={tr("作品信息", "Work information", "作品情報")}
+                            items={[
+                              { label: tr("可读页数", "Readable pages", "読めるページ"), value: numberValue(detail.data.work.readable_page_count) ? number(numberValue(detail.data.work.readable_page_count)) : "—" },
+                              { label: tr("馆藏", "Library", "ライブラリ"), value: detail.data.work.display_library_name || detail.data.work.library_name || tr("本地", "Local", "ローカル") },
+                              { label: tr("阅读进度", "Reading progress", "読書進捗"), value: progressFor(detail.data.work) ? `${Math.round(progressFor(detail.data.work)!.percent)}%` : tr("未读", "Unread", "未読") },
+                            ]}
+                          />
+                          <div className="detail-actions">
+                            <button className="button primary" type="button" disabled={!detail.data.work.can_read} onClick={() => openReader(detail.data.work, progressFor(detail.data.work)?.completed ? 0 : undefined, { seriesID: detail.data.series?.[0]?.group_id || undefined })}>{progressFor(detail.data.work)?.completed ? tr("重新阅读", "Read again", "もう一度読む") : progressFor(detail.data.work) ? tr("继续阅读", "Continue reading", "続きを読む") : tr("开始阅读", "Start reading", "読み始める")} <span>→</span></button>
+                            <button className={`button favorite-button ${favoriteFor(detail.data.work, detail.data.mark) ? "active" : ""}`} type="button" aria-pressed={favoriteFor(detail.data.work, detail.data.mark)} disabled={favoriteSavingIDs.has(detail.data.work.candidate_id)} onClick={() => { const current = favoriteFor(detail.data.work, detail.data.mark); void changeFavorite(detail.data.work, !current, current); }}>{favoriteSavingIDs.has(detail.data.work.candidate_id) ? tr("保存中…", "Saving…", "保存中…") : favoriteFor(detail.data.work, detail.data.mark) ? tr("已收藏", "Favorited", "お気に入り済み") : tr("收藏", "Favorite", "お気に入り")}</button>
+                          </div>
+                        </div>
+                      </div>
+                      <RelatedWorks currentID={detail.data.work.candidate_id} editions={detail.data.related?.editions} series={detail.data.related?.series} creators={detail.data.related?.creators} onOpen={openDetail} />
+                      <MetadataOverrideEditor detail={detail.data} disabled={detailBusy} onUpdated={applyWorkMetadataUpdate} />
+                      <PersonalMarkPanel targetType="work" targetID={detail.data.work.candidate_id} mark={detail.data.mark} disabled={detailBusy} savingField={personalMarkSavingField} statusMessage={personalMarkStatus} onPatch={(payload, field) => { void saveDetailPersonalMark(payload, field); }} />
+                      <div className="detail-lower-grid">
+                        <PersonalNoteEditor title={tr("私人备注", "Private note", "非公開メモ")} placeholder={tr("留一句只属于这本书的话…", "Write a note just for this book…", "この作品だけのメモを残す…")} value={noteDraft} savedValue={String(detail.data.mark?.notes || "")} saving={noteSaving} onChange={setNoteDraft} onReset={() => setNoteDraft(String(detail.data.mark?.notes || ""))} onSave={() => { void savePersonalNote(); }} />
+                        <section className="detail-section detail-about"><span>{tr("本地来源", "LOCAL SOURCE", "ローカルソース")}</span><h2>{tr("关于这本", "About this work", "この作品について")}</h2><p>{detail.data.work.relative_path || tr("本地书库作品", "Local library work", "ローカルライブラリの作品")}</p></section>
+                      </div>
                     </div>
-                  </div>
-                </div>
-                <RelatedWorks currentID={detail.data.work.candidate_id} editions={detail.data.related?.editions} series={detail.data.related?.series} creators={detail.data.related?.creators} onOpen={openDetail} />
-                <MetadataOverrideEditor detail={detail.data} disabled={detailBusy} onUpdated={applyWorkMetadataUpdate} />
-                <Suspense fallback={<Status>{tr("正在准备个人标记…", "Preparing personal marks…", "個人マークを準備しています…")}</Status>}>
-                  <PersonalMarkPanel targetType="work" targetID={detail.data.work.candidate_id} mark={detail.data.mark} disabled={detailBusy} savingField={personalMarkSavingField} statusMessage={personalMarkStatus} onPatch={(payload, field) => { void saveDetailPersonalMark(payload, field); }} />
-                </Suspense>
-                <div className="detail-lower-grid">
-                  <PersonalNoteEditor title={tr("私人备注", "Private note", "非公開メモ")} placeholder={tr("留一句只属于这本书的话…", "Write a note just for this book…", "この作品だけのメモを残す…")} value={noteDraft} savedValue={String(detail.data.mark?.notes || "")} saving={noteSaving} onChange={setNoteDraft} onReset={() => setNoteDraft(String(detail.data.mark?.notes || ""))} onSave={() => { void savePersonalNote(); }} />
-                  <section className="detail-section detail-about"><span>{tr("本地来源", "LOCAL SOURCE", "ローカルソース")}</span><h2>{tr("关于这本", "About this work", "この作品について")}</h2><p>{detail.data.work.relative_path || tr("本地书库作品", "Local library work", "ローカルライブラリの作品")}</p></section>
-                </div>
-              </div>
-            ) : (
-              <div ref={detailScrollRef} className="detail-body series-detail" data-progress-state={detail.progressState || "loading"}>
-                <div className="series-detail-intro">
-                  <DetailCoverFrame kind={tr("系列", "SERIES", "シリーズ")} state={!seriesProgressReady ? seriesProgressLabel : seriesAggregate?.readPages ? `${tr("已读", "READ", "既読")} ${Math.round(seriesAggregate.percent)}%` : tr("未读", "UNREAD", "未読")}>
-                    <Cover item={detail.data.series} size={1200} eager />
-                  </DetailCoverFrame>
-                  <div className="detail-copy">
-                    <span className="eyebrow">{tr("馆藏条目 · 系列", "CATALOGUE ENTRY · SERIES", "カタログ項目 · シリーズ")}</span>
-                    <h1 id="detail-heading">{cleanTitle(itemTitle(detail.data.series, locale))}</h1>
-                    <p>{detail.data.sectioned ? detail.data.section_summary : (detail.data.series.item_summary || detail.data.section_summary)}</p>
-                    <MetricLedger
-                      className="detail-metric-ledger"
-                      label={tr("系列信息", "Series information", "シリーズ情報")}
-                      items={[
-                        { label: tr("条目", "Entries", "項目"), value: number(numberValue(detail.data.series.counted_items, numberValue(detail.data.series.item_count))) || "—" },
-                        { label: tr("分区", "Sections", "セクション"), value: number(numberValue(detail.data.series.section_count) || (detail.data.sectioned ? detail.data.sections.length : 1)) },
-                        { label: tr("馆藏进度", "Library progress", "ライブラリ進捗"), value: !seriesProgressReady ? seriesProgressLabel : seriesAggregate?.readPages ? `${Math.round(seriesAggregate.percent)}%` : tr("未读", "Unread", "未読") },
-                      ]}
-                    />
-                    <div className="detail-actions">
-                      {seriesReaderTarget ? <button className="button primary" type="button" disabled={!seriesProgressReady} onClick={() => openReader(seriesReaderTarget, seriesReaderProgress?.completed ? 0 : undefined, { seriesID: detail.data.series.group_id, nextItem: seriesReaderNextItem })}>{!seriesProgressReady ? seriesProgressLoading ? tr("核对阅读进度中", "Checking reading progress", "読書進捗を確認中") : tr("确认进度后阅读", "Confirm progress to read", "進捗確認後に読む") : seriesReaderProgress?.completed ? tr("重新阅读", "Read again", "もう一度読む") : seriesReaderProgress ? tr("继续阅读", "Continue reading", "続きを読む") : tr("从{chapter}开始", "Start with {chapter}", "{chapter}から読む", { chapter: chapterLabel(seriesReaderTarget) })} <span>→</span></button> : null}
-                      <button className={`button favorite-button ${favoriteFor(detail.data.series, detail.data.mark) ? "active" : ""}`} type="button" aria-pressed={favoriteFor(detail.data.series, detail.data.mark)} disabled={favoriteSavingIDs.has(detail.data.series.group_id)} onClick={() => { const current = favoriteFor(detail.data.series, detail.data.mark); void changeFavorite(detail.data.series, !current, current); }}>{favoriteSavingIDs.has(detail.data.series.group_id) ? tr("保存中…", "Saving…", "保存中…") : favoriteFor(detail.data.series, detail.data.mark) ? tr("已收藏系列", "Series favorited", "シリーズをお気に入り済み") : tr("收藏系列", "Favorite series", "シリーズをお気に入り")}</button>
+                  ) : (
+                    <div ref={detailScrollRef} className="detail-body series-detail" data-progress-state={detail.progressState || "loading"}>
+                      <div className="series-detail-intro">
+                        <DetailCoverFrame kind={tr("系列", "SERIES", "シリーズ")} state={!seriesProgressReady ? seriesProgressLabel : seriesAggregate?.readPages ? `${tr("已读", "READ", "既読")} ${Math.round(seriesAggregate.percent)}%` : tr("未读", "UNREAD", "未読")}>
+                          <Cover item={detail.data.series} size={1200} eager />
+                        </DetailCoverFrame>
+                        <div className="detail-copy">
+                          <span className="eyebrow">{tr("馆藏条目 · 系列", "CATALOGUE ENTRY · SERIES", "カタログ項目 · シリーズ")}</span>
+                          <h1 id="detail-heading">{cleanTitle(itemTitle(detail.data.series, locale))}</h1>
+                          <p>{detail.data.sectioned ? detail.data.section_summary : (detail.data.series.item_summary || detail.data.section_summary)}</p>
+                          <MetricLedger
+                            className="detail-metric-ledger"
+                            label={tr("系列信息", "Series information", "シリーズ情報")}
+                            items={[
+                              { label: tr("条目", "Entries", "項目"), value: number(numberValue(detail.data.series.counted_items, numberValue(detail.data.series.item_count))) || "—" },
+                              { label: tr("分区", "Sections", "セクション"), value: number(numberValue(detail.data.series.section_count) || (detail.data.sectioned ? detail.data.sections.length : 1)) },
+                              { label: tr("馆藏进度", "Library progress", "ライブラリ進捗"), value: !seriesProgressReady ? seriesProgressLabel : seriesAggregate?.readPages ? `${Math.round(seriesAggregate.percent)}%` : tr("未读", "Unread", "未読") },
+                            ]}
+                          />
+                          <div className="detail-actions">
+                            {seriesReaderTarget ? <button className="button primary" type="button" disabled={!seriesProgressReady} onClick={() => openReader(seriesReaderTarget, seriesReaderProgress?.completed ? 0 : undefined, { seriesID: detail.data.series.group_id, nextItem: seriesReaderNextItem })}>{!seriesProgressReady ? seriesProgressLoading ? tr("核对阅读进度中", "Checking reading progress", "読書進捗を確認中") : tr("确认进度后阅读", "Confirm progress to read", "進捗確認後に読む") : seriesReaderProgress?.completed ? tr("重新阅读", "Read again", "もう一度読む") : seriesReaderProgress ? tr("继续阅读", "Continue reading", "続きを読む") : tr("从{chapter}开始", "Start with {chapter}", "{chapter}から読む", { chapter: chapterLabel(seriesReaderTarget) })} <span>→</span></button> : null}
+                            <button className={`button favorite-button ${favoriteFor(detail.data.series, detail.data.mark) ? "active" : ""}`} type="button" aria-pressed={favoriteFor(detail.data.series, detail.data.mark)} disabled={favoriteSavingIDs.has(detail.data.series.group_id)} onClick={() => { const current = favoriteFor(detail.data.series, detail.data.mark); void changeFavorite(detail.data.series, !current, current); }}>{favoriteSavingIDs.has(detail.data.series.group_id) ? tr("保存中…", "Saving…", "保存中…") : favoriteFor(detail.data.series, detail.data.mark) ? tr("已收藏系列", "Series favorited", "シリーズをお気に入り済み") : tr("收藏系列", "Favorite series", "シリーズをお気に入り")}</button>
+                          </div>
+                          {!seriesProgressReady ? <div className={`series-progress-check ${detail.progressState === "error" ? "is-error" : ""}`} role={detail.progressState === "error" ? "alert" : "status"}>
+                            <span>{detail.progressState === "error"
+                              ? tr("阅读进度未能确认：{error}。可重试，或直接选择章节单独核对。", "Reading progress could not be confirmed: {error}. Retry or choose a chapter to check it individually.", "読書進捗を確認できませんでした：{error}。再試行するか、章を選んで個別に確認できます。", { error: detail.progressError || seriesProgressLabel })
+                              : tr("目录已就绪，正在核对上次阅读位置…", "The directory is ready. Checking your last reading position…", "目次を読み込みました。前回の読書位置を確認中…")}</span>
+                            {detail.progressState === "error" ? <button type="button" onClick={retryDetailProgress}>{tr("重试进度核对", "Retry progress check", "進捗確認を再試行")}</button> : null}
+                          </div> : null}
+                          {seriesReaderTarget && seriesProgressReady ? <p className="series-resume-location"><span>{seriesReaderProgress
+                            ? tr("继续位置：{chapter} · 第 {page}{count} 页", "Continue at {chapter} · page {page}{count}", "続き：{chapter} · {page}{count}ページ", { chapter: chapterLabel(seriesReaderTarget), page: seriesReaderProgress.index + 1, count: seriesReaderProgress.count ? ` / ${seriesReaderProgress.count}` : "" })
+                            : tr("阅读起点：{chapter}", "Starting point: {chapter}", "開始位置：{chapter}", { chapter: chapterLabel(seriesReaderTarget) })}</span><button type="button" onClick={() => { pendingDetailScrollTopRef.current = null; setDirectoryLocateRevision((revision) => revision + 1); }}>{tr("在目录中定位", "Locate in directory", "目次で表示")}</button></p> : null}
+                        </div>
+                      </div>
+                      <AsyncRegionBoundary resetKey={`series-directory-${detail.data.series.group_id}`} title={tr("章节目录暂时没有载入", "The chapter directory did not load", "章の目次を読み込めませんでした")} copy={tr("详情仍然保留。可能刚好遇到版本更新或短暂网络中断，请重新加载后再试。", "The details remain available. A version update or brief network interruption may have occurred; reload and try again.", "詳細はそのままです。更新や一時的なネットワーク中断の可能性があります。再読み込みしてお試しください。")}>
+                        <Suspense fallback={<div className="series-directory-loading" role="status">{tr("正在排印章节目录…", "Preparing the chapter directory…", "章の目次を準備しています…")}</div>}>
+                          <SeriesDirectory key={detail.data.series.group_id} data={detail.data} activeCandidateID={seriesProgressReady ? seriesReaderTarget?.candidate_id : undefined} progressLoading={seriesProgressLoading} progressUnknown={!seriesProgressReady} locateRevision={directoryLocateRevision} onOpen={(item, nextItem) => { const progress = seriesProgressReady ? progressFor(item) : null; openReader(item, progress?.completed ? 0 : undefined, { seriesID: detail.data.series.group_id, nextItem }); }} />
+                        </Suspense>
+                      </AsyncRegionBoundary>
+                      <PersonalMarkPanel targetType="series" targetID={detail.data.series.group_id} mark={detail.data.mark} disabled={detailBusy} savingField={personalMarkSavingField} statusMessage={personalMarkStatus} onPatch={(payload, field) => { void saveDetailPersonalMark(payload, field); }} />
+                      <PersonalNoteEditor title={tr("系列备注", "Series note", "シリーズメモ")} placeholder={tr("记录这个系列值得记住的地方…", "Record what you want to remember about this series…", "このシリーズで覚えておきたいことを記録…")} value={noteDraft} savedValue={String(detail.data.mark?.notes || "")} saving={noteSaving} onChange={setNoteDraft} onReset={() => setNoteDraft(String(detail.data.mark?.notes || ""))} onSave={() => { void savePersonalNote(); }} />
                     </div>
-                    {!seriesProgressReady ? <div className={`series-progress-check ${detail.progressState === "error" ? "is-error" : ""}`} role={detail.progressState === "error" ? "alert" : "status"}>
-                      <span>{detail.progressState === "error"
-                        ? tr("阅读进度未能确认：{error}。可重试，或直接选择章节单独核对。", "Reading progress could not be confirmed: {error}. Retry or choose a chapter to check it individually.", "読書進捗を確認できませんでした：{error}。再試行するか、章を選んで個別に確認できます。", { error: detail.progressError || seriesProgressLabel })
-                        : tr("目录已就绪，正在核对上次阅读位置…", "The directory is ready. Checking your last reading position…", "目次を読み込みました。前回の読書位置を確認中…")}</span>
-                      {detail.progressState === "error" ? <button type="button" onClick={retryDetailProgress}>{tr("重试进度核对", "Retry progress check", "進捗確認を再試行")}</button> : null}
-                    </div> : null}
-                    {seriesReaderTarget && seriesProgressReady ? <p className="series-resume-location"><span>{seriesReaderProgress
-                      ? tr("继续位置：{chapter} · 第 {page}{count} 页", "Continue at {chapter} · page {page}{count}", "続き：{chapter} · {page}{count}ページ", { chapter: chapterLabel(seriesReaderTarget), page: seriesReaderProgress.index + 1, count: seriesReaderProgress.count ? ` / ${seriesReaderProgress.count}` : "" })
-                      : tr("阅读起点：{chapter}", "Starting point: {chapter}", "開始位置：{chapter}", { chapter: chapterLabel(seriesReaderTarget) })}</span><button type="button" onClick={() => { pendingDetailScrollTopRef.current = null; setDirectoryLocateRevision((revision) => revision + 1); }}>{tr("在目录中定位", "Locate in directory", "目次で表示")}</button></p> : null}
-                  </div>
-                </div>
-                <AsyncRegionBoundary resetKey={`series-directory-${detail.data.series.group_id}`} title={tr("章节目录暂时没有载入", "The chapter directory did not load", "章の目次を読み込めませんでした")} copy={tr("详情仍然保留。可能刚好遇到版本更新或短暂网络中断，请重新加载后再试。", "The details remain available. A version update or brief network interruption may have occurred; reload and try again.", "詳細はそのままです。更新や一時的なネットワーク中断の可能性があります。再読み込みしてお試しください。")}>
-                  <Suspense fallback={<div className="series-directory-loading" role="status">{tr("正在排印章节目录…", "Preparing the chapter directory…", "章の目次を準備しています…")}</div>}>
-                    <SeriesDirectory key={detail.data.series.group_id} data={detail.data} activeCandidateID={seriesProgressReady ? seriesReaderTarget?.candidate_id : undefined} progressLoading={seriesProgressLoading} progressUnknown={!seriesProgressReady} locateRevision={directoryLocateRevision} onOpen={(item, nextItem) => { const progress = seriesProgressReady ? progressFor(item) : null; openReader(item, progress?.completed ? 0 : undefined, { seriesID: detail.data.series.group_id, nextItem }); }} />
-                  </Suspense>
-                </AsyncRegionBoundary>
-                <Suspense fallback={<Status>{tr("正在准备系列标记…", "Preparing series marks…", "シリーズのマークを準備しています…")}</Status>}>
-                  <PersonalMarkPanel targetType="series" targetID={detail.data.series.group_id} mark={detail.data.mark} disabled={detailBusy} savingField={personalMarkSavingField} statusMessage={personalMarkStatus} onPatch={(payload, field) => { void saveDetailPersonalMark(payload, field); }} />
-                </Suspense>
-                <PersonalNoteEditor title={tr("系列备注", "Series note", "シリーズメモ")} placeholder={tr("记录这个系列值得记住的地方…", "Record what you want to remember about this series…", "このシリーズで覚えておきたいことを記録…")} value={noteDraft} savedValue={String(detail.data.mark?.notes || "")} saving={noteSaving} onChange={setNoteDraft} onReset={() => setNoteDraft(String(detail.data.mark?.notes || ""))} onSave={() => { void savePersonalNote(); }} />
-              </div>
-            )}
+                  )}
+                </>;
+              }}</DetailContent>
+            </AsyncRegionBoundary>
           </section>
-        </div>
-      ) : null}
+        )}
+      </div> : null}
+      {detailError ? <div className="toast error" role="alert"><span>{detailError}</span>{readerRetryIntent ? <button type="button" onClick={() => { const { item, requestedIndex, ...context } = readerRetryIntent; setDetailError(""); setReaderRetryIntent(null); openReader(item, requestedIndex, context); }}>{tr("重试打开", "Try opening again", "もう一度開く")}</button> : null}<button type="button" onClick={() => { setDetailError(""); setReaderRetryIntent(null); }}>{tr("关闭", "Close", "閉じる")}</button></div> : null}
 
       </div>
 
@@ -4617,6 +4675,9 @@ function App() {
                 <h2>{tr("本话读完", "Chapter finished", "この話を読み終えました")}</h2>
                 <p>{reader.nextItem ? tr("下一话是《{title}》，可以直接接着读。", "Next is “{title}”. You can continue right away.", "次は『{title}』です。このまま続けて読めます。", { title: cleanTitle(itemTitle(reader.nextItem, locale)) }) : tr("这已经是当前目录里最后一个可读条目。", "This is the last readable entry in the current directory.", "現在の目次で読める最後の項目です。")}</p>
                 <div className="reader-ending-actions"><button type="button" onClick={() => moveReader(-1)}>{tr("返回末页", "Return to last page", "最後のページに戻る")}</button>{reader.nextItem ? <button className="primary" type="button" onClick={() => openNextReader()}>{tr("阅读下一话", "Read next chapter", "次の話を読む")}</button> : null}<button type="button" onClick={closeReader}>{tr("退出阅读", "Exit reader", "リーダーを閉じる")}</button></div>
+                {!reader.nextItem && <ReaderRelated key={reader.item.candidate_id} id={reader.item.candidate_id}
+                  cached={detail?.kind === "work" && detail.data.work.candidate_id === reader.item.candidate_id ? detail.data : undefined}
+                  onOpen={item => openNextReader(item, true)} />}
               </article>
             ) : (
               <>
@@ -4643,6 +4704,7 @@ function App() {
             onNext={() => moveReader(1)}
             onFirst={() => goToReaderPage(0, false, 0)}
             onLast={() => goToReaderPage(reader.pages.count - 1, false, 0)}
+            onOpenPreviousItem={reader.previousItem ? () => openNextReader(reader.previousItem) : undefined}
             onOpenNextItem={reader.nextItem ? () => openNextReader() : undefined}
             nextItemLabel={reader.nextItem ? readerNextItemLabel(reader.nextItem, locale) : undefined}
             onFitChange={changeReaderFit}
@@ -4650,6 +4712,14 @@ function App() {
             onPageDraftCommit={commitReaderPageDraft}
             onReveal={() => revealReaderChrome()}
           />
+          {!reader.calibration && !reader.imageLoading && !reader.restoreScroll && !reader.error &&
+            <ReaderResume key={reader.readAt} reader={reader} flush={flushPendingProgress} onResume={() => {
+              const { item, seriesID, nextItem } = reader;
+              replaceUiSnapshot(`reader:${item.candidate_id}`, {
+                reader: null, readerLoading: true, readerIntent: { item, seriesID, nextItem },
+              });
+              void loadReaderForEntry(item, undefined, historyCurrentRef.current, { seriesID, nextItem });
+            }} />}
           <ReaderProgress currentIndex={reader.index} pageCount={reader.pages.count} />
         </section>
       ) : null}

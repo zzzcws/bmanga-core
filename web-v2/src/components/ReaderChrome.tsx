@@ -1,4 +1,4 @@
-import { forwardRef, type FormEvent } from "react";
+import { forwardRef, useState, type FormEvent } from "react";
 
 import { useI18n, type LocalizedText } from "../i18n";
 import type { ReaderFitMode } from "../types";
@@ -95,6 +95,7 @@ export interface ReaderControlsProps {
   onNext: () => void;
   onFirst: () => void;
   onLast: () => void;
+  onOpenPreviousItem?: () => void;
   onOpenNextItem?: () => void;
   nextItemLabel?: string;
   onFitChange: (mode: ActiveReaderFitMode) => void;
@@ -120,6 +121,7 @@ export function ReaderControls({
   onNext,
   onFirst,
   onLast,
+  onOpenPreviousItem,
   onOpenNextItem,
   nextItemLabel,
   onFitChange,
@@ -128,6 +130,7 @@ export function ReaderControls({
   onReveal,
 }: ReaderControlsProps) {
   const { number, text } = useI18n();
+  const [toolsOpen, setToolsOpen] = useState(false);
   const localizedNextItemLabel = nextItemLabel || text(copy.nextChapter);
   const submitPage = (event: FormEvent<HTMLFormElement>) => {
     event.preventDefault();
@@ -150,12 +153,18 @@ export function ReaderControls({
     else onLast();
   };
   return (
-    <nav className="reader-controls" aria-label={text(copy.controls)} aria-hidden={inactive ? true : undefined} inert={inactive ? true : undefined} onMouseEnter={onReveal}>
+    <nav className="reader-controls" data-tools={toolsOpen ? "open" : "closed"} aria-label={text(copy.controls)} aria-hidden={inactive ? true : undefined} inert={inactive ? true : undefined} onMouseEnter={onReveal}>
       <button type="button" onClick={onPrevious} disabled={calibrationOpen || (!ending && requestedIndex <= 0 && (!splitWideActive || splitPanel <= 0))}>{text(copy.previousPage)}</button>
-      <div className="reader-fit-toggle" role="group" aria-label={text(copy.fitGroup)}><button type="button" aria-pressed={fitMode === "auto"} onClick={() => onFitChange("auto")}>{text(copy.fitAuto)}</button><button type="button" aria-pressed={fitMode === "fit-page"} onClick={() => onFitChange("fit-page")}>{text(copy.fitPage)}</button><button type="button" aria-pressed={fitMode === "fit-width"} onClick={() => onFitChange("fit-width")}>{text(copy.fitWidth)}</button><button type="button" aria-pressed={fitMode === "split-wide"} onClick={() => onFitChange("split-wide")}>{text(copy.splitWide)}</button></div>
-      <form className="reader-page-jump" onSubmit={submitPage}><button type="button" className="reader-edge-jump" disabled={calibrationOpen || (firstPhysicalPage && !canRewindSplitPanel)} onClick={jumpToFirst}>{text(copy.first)}</button><label htmlFor="reader-page-input">{text(copy.pageNumber)}</label><input id="reader-page-input" inputMode="numeric" pattern="[0-9]*" value={pageDraft} disabled={calibrationOpen} onChange={(event) => onPageDraftChange(event.target.value.replace(/\D+/gu, ""))} aria-label={text(copy.jumpLabel, { count: number(pageCount) })} /><span>/ {number(pageCount)}</span><button type="submit" className="reader-page-submit" disabled={calibrationOpen}>{text(copy.jump)}</button><button type="button" className="reader-edge-jump" disabled={calibrationOpen || (lastPhysicalPage && !canRewindSplitPanel)} onClick={jumpToLast}>{text(copy.last)}</button></form>
+      <button className="reader-tools-toggle" type="button" aria-expanded={toolsOpen}
+        aria-controls="reader-fit-options reader-jump-options" onClick={() => setToolsOpen(open => !open)}>
+        {text({ "zh-CN": "工具", en: "Tools", ja: "ツール" })} {toolsOpen ? "−" : "+"}
+      </button>
+      <div id="reader-fit-options" className="reader-fit-toggle" role="group" aria-label={text(copy.fitGroup)}><button type="button" aria-pressed={fitMode === "auto"} onClick={() => onFitChange("auto")}>{text(copy.fitAuto)}</button><button type="button" aria-pressed={fitMode === "fit-page"} onClick={() => onFitChange("fit-page")}>{text(copy.fitPage)}</button><button type="button" aria-pressed={fitMode === "fit-width"} onClick={() => onFitChange("fit-width")}>{text(copy.fitWidth)}</button><button type="button" aria-pressed={fitMode === "split-wide"} onClick={() => onFitChange("split-wide")}>{text(copy.splitWide)}</button></div>
+      <form id="reader-jump-options" className="reader-page-jump" onSubmit={submitPage}><button type="button" className="reader-edge-jump" disabled={calibrationOpen || (firstPhysicalPage && !canRewindSplitPanel)} onClick={jumpToFirst}>{text(copy.first)}</button><label htmlFor="reader-page-input">{text(copy.pageNumber)}</label><input id="reader-page-input" inputMode="numeric" pattern="[0-9]*" value={pageDraft} disabled={calibrationOpen} onChange={(event) => onPageDraftChange(event.target.value.replace(/\D+/gu, ""))} aria-label={text(copy.jumpLabel, { count: number(pageCount) })} /><span>/ {number(pageCount)}</span><button type="submit" className="reader-page-submit" disabled={calibrationOpen}>{text(copy.jump)}</button><button type="button" className="reader-edge-jump" disabled={calibrationOpen || (lastPhysicalPage && !canRewindSplitPanel)} onClick={jumpToLast}>{text(copy.last)}</button></form>
       <span className="reader-sync-state" data-state={pendingProgressCount ? "pending" : "synced"}>{pendingProgressCount ? text(copy.pending, { count: number(pendingProgressCount) }) : text(copy.synced)}</span>
-      <div className="reader-secondary-actions">{onOpenNextItem ? <button type="button" title={localizedNextItemLabel} onClick={onOpenNextItem}>{localizedNextItemLabel}</button> : null}</div>
+      <div className="reader-secondary-actions">
+        {onOpenPreviousItem && <button type="button" onClick={onOpenPreviousItem}>{text({ "zh-CN": "上一话", en: "Previous chapter", ja: "前の話" })}</button>}
+        {onOpenNextItem ? <button type="button" title={localizedNextItemLabel} onClick={onOpenNextItem}>{localizedNextItemLabel}</button> : null}</div>
       <button type="button" onClick={onNext} disabled={calibrationOpen || (ending && !hasNextItem) || (imageLoading && requestedIndex >= pageCount - 1)}>{nextLabel}</button>
     </nav>
   );

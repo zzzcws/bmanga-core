@@ -2,7 +2,7 @@
   "schemaVersion": 1,
   "reviewType": "dependency-upgrade-artifact-boundary",
   "reviewedBy": "OpenAI Codex technical dependency review (AI; maintainer-delegated public maintenance; not legal advice)",
-  "reviewedAt": "2026-09-18T13:00:14Z",
+  "reviewedAt": "2026-12-14T07:07:45Z",
   "subject": {
     "module": "modernc.org/sqlite",
     "fromVersion": "v1.57.0",
@@ -11,7 +11,7 @@
     "requiredTransitiveVersion": "v1.75.6"
   },
   "artifactProfile": {
-    "goVersion": "go1.27.1",
+    "goVersion": "go1.27.5",
     "goos": "linux",
     "goarch": "amd64",
     "cgoEnabled": false,
@@ -26,7 +26,7 @@
     "runtimeBase": "scratch"
   },
   "integrityEvidence": {
-    "goModSha256": "ac0141141ed02f0d04c996c529c5019a024e02b0f1d195548e3389bbdd9c62c6",
+    "goModSha256": "f04917e80b8e82a9407c181e4ae99f4aac1f53c4bfc2fea74a7965d7bced88d5",
     "goSumSha256": "6d9911f44208f341ed27d815879ad38587303e78fe0167053b6801e0c85a24cb",
     "moduleChecksums": [
       {
@@ -106,7 +106,7 @@
     "rationale": [
       "The upstream v1.58.0 CHANGELOG.md adopts SQLite 3.53.4 and its journal-rollback fix, replacing the local recovery patch retained in v1.57.0. Its go.mod requires libc v1.75.6 and memory v1.12.1; these are upgraded together rather than mixing generated SQLite code with another libc ABI.",
       "The exact sqlite BSD and public-domain license texts, libc BSD and complete third-party notices, and memory BSD-3-Clause, Go and mmap-go texts are byte-identical to the prior artifact profile. Their new source module versions and verified checksums are recorded without weakening byte-hash verification.",
-      "The 2026-09-18 maintenance migrates the exact Go toolchain from 1.26.8 to 1.27.1 together with go.mod, Docker version guards, CI and license inventories. The Docker Official Image index 648f440f42a0958804efb24df176f806f9d353b41f1c0627f666428e40310f6b contains linux/amd64 manifest 6860a573025fcd35aba4f1b23e858b1c1dcd425d53fa73562e169a6ab1c2339a. The Go LICENSE and PATENTS bytes remain unchanged. The x/image, x/sys and x/text modules are updated together to v0.46.0, v0.48.0 and v0.42.0; SQLite and its libc/memory versions are unchanged.",
+      "Go 1.27.5 uses the Docker Official Image index d4287285014a0f2664e06158c254c19ac707abbdc2120e66cf6a5b6b6d29ed8f with linux/amd64 manifest 98a349c745bacbe5a9d82c4bdf1547eae9ce476a7e40a950b9b3fde86dc958f4. No external Go modules or SQLite options changed.",
       "The optional sqlite/vec package remains excluded: neither entrypoint imports it and both unstripped Linux binaries have zero matching vec symbols. memory v1.12.1 also carries a README logo and LICENSE-LOGO locator (SHA-256 5ae5bee3072a841376451b48d8cfcec7188e10543926d5870828d36c8a750dc5); no memory Go file embeds the logo, and neither that image nor the module source/cache is copied into the runtime.",
       "The project still uses the default sqlite driver, sql.Open, and its existing WAL/busy-timeout PRAGMA DSNs. No OFD environment variable, OFDLocking call, new source query, schema migration, or runtime component is introduced by this maintenance update."
     ],

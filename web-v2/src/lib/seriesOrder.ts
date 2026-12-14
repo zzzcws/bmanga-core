@@ -205,3 +205,13 @@ export function nextSeriesReadable(
 ): WorkSummary | undefined {
   return nextSeriesReadableFromOutline(buildSeriesOutline(data, locale), candidateID);
 }
+
+export function previousSeriesReadable(data: SeriesDetailResponse, candidateID: string): WorkSummary | undefined {
+  const outline = buildSeriesOutline(data);
+  const index = outline.readingGroupIndex.get(candidateID);
+  if (index === undefined) return;
+  for (let i = index - 1; i >= 0; --i) {
+    const item = outline.readingEntries[i];
+    if (item?.can_read) return item;
+  }
+}

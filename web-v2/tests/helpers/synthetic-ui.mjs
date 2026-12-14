@@ -65,6 +65,7 @@ export function seriesDetail(seriesID, count = 32) {
   };
 }
 
+export const spreadSVG = '<svg xmlns="http://www.w3.org/2000/svg" width="1600" height="900"><rect width="800" height="900" fill="navy"/><rect x="800" width="800" height="900" fill="orange"/></svg>';
 export const coverSVG = '<svg xmlns="http://www.w3.org/2000/svg" width="420" height="600"><rect width="420" height="600" fill="#244e50"/><circle cx="210" cy="230" r="110" fill="#e7c985"/></svg>';
 
 /** A real browser with only synthetic same-origin API/asset responses. Unknown

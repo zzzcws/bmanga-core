@@ -20,7 +20,7 @@ COPY web-v2 ./web-v2
 COPY tools/build-web-assets.mjs ./tools/build-web-assets.mjs
 RUN node tools/build-web-assets.mjs
 
-FROM --platform=$BUILDPLATFORM docker.io/library/golang:1.27.1-bookworm@sha256:648f440f42a0958804efb24df176f806f9d353b41f1c0627f666428e40310f6b AS go-build
+FROM --platform=$BUILDPLATFORM docker.io/library/golang:1.27.5-bookworm@sha256:d4287285014a0f2664e06158c254c19ac707abbdc2120e66cf6a5b6b6d29ed8f AS go-build
 ARG TARGETPLATFORM
 ARG TARGETOS
 ARG TARGETARCH
@@ -30,8 +30,8 @@ RUN if [ "${TARGETPLATFORM}" != "linux/amd64" ] || [ "${TARGETOS}" != "linux" ] 
       exit 1; \
     fi
 RUN actual="$(go env GOVERSION)"; \
-    if [ "${actual}" != "go1.27.1" ]; then \
-      echo "unexpected Go toolchain: ${actual}; license manifest covers go1.27.1 only" >&2; \
+    if [ "${actual}" != "go1.27.5" ]; then \
+      echo "unexpected Go toolchain: ${actual}; license manifest covers go1.27.5 only" >&2; \
       exit 1; \
     fi
 RUN if [ -z "${VERSION}" ] || [ "${#VERSION}" -gt 64 ]; then \

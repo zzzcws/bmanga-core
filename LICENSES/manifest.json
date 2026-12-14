@@ -7,15 +7,15 @@
   },
   "artifactProfile": {
     "go": {
-      "version": "1.27.1",
+      "version": "1.27.5",
       "goos": "linux",
       "goarch": "amd64",
       "cgoEnabled": false,
-      "goModSha256": "ac0141141ed02f0d04c996c529c5019a024e02b0f1d195548e3389bbdd9c62c6",
+      "goModSha256": "f04917e80b8e82a9407c181e4ae99f4aac1f53c4bfc2fea74a7965d7bced88d5",
       "goSumSha256": "6d9911f44208f341ed27d815879ad38587303e78fe0167053b6801e0c85a24cb",
       "technicalReviewEvidence": {
         "path": "LICENSES/reviews/sqlite-v1.58.0-linux-amd64-technical.json",
-        "sha256": "e39e4e886546457f9d61bd8641a5f2e0b83eccc9176627965ac91d23e55b7b5b"
+        "sha256": "cd68326507b67a44d14d2d5849a0018a42ecd83fec6c1d1b6c06f3bb641f4602"
       },
       "binaryLinkage": [
         {
@@ -113,9 +113,9 @@
     "web": {
       "nodeVersion": "24.19.0",
       "packageJson": "web-v2/package.json",
-      "packageJsonSha256": "7c4b935ff4b5f2b20931c42fdff1ca858a6e29a990e4d969e1de99b0ffccda34",
+      "packageJsonSha256": "90dbaa6b9eef049e3f1bbf8d269cc56f950f3e4b58f71c43869950256999b016",
       "packageLock": "web-v2/package-lock.json",
-      "packageLockSha256": "84cb7bfb2b0cd0a6080ab624dbbabe87cc409d00465135b92689f8fb90acc84f",
+      "packageLockSha256": "87c1c6cfd69ac35c20ddd5f56b830f0a49633bd11d864c9b49935b4c31e06b1b",
       "productionPackages": [
         {
           "name": "react",
@@ -133,11 +133,11 @@
       "injectedBuildRuntime": [
         {
           "name": "vite",
-          "version": "8.3.0"
+          "version": "8.3.3"
         },
         {
           "name": "rolldown",
-          "version": "1.2.9"
+          "version": "1.2.19"
         }
       ],
       "typeOnlyPackages": [
@@ -155,7 +155,7 @@
       "dockerfileFrontend": "docker.io/docker/dockerfile:1.7@sha256:a57df69d0ea827fb7266491f2813635de6f17269be881f696fbfdf2d83dda33e",
       "buildImages": {
         "node": "docker.io/library/node:24-bookworm-slim@sha256:3638d9a6fe4030bd716be989438248074489337ba3275657f93595428be4fc03",
-        "go": "docker.io/library/golang:1.27.1-bookworm@sha256:648f440f42a0958804efb24df176f806f9d353b41f1c0627f666428e40310f6b"
+        "go": "docker.io/library/golang:1.27.5-bookworm@sha256:d4287285014a0f2664e06158c254c19ac707abbdc2120e66cf6a5b6b6d29ed8f"
       },
       "runtimeBase": "scratch",
       "user": "65532:65532",
@@ -192,7 +192,7 @@
       ],
       "reviewEvidence": {
         "decisionFile": "LICENSES/reviews/linux-amd64.json",
-        "sha256": "27182fdc2cbe0fe9bb75a98bf8bfc1a7202ad8f7578e72d7882e3d441662c456"
+        "sha256": "e4f1ffd716e52c0b0a3bc579c059553d748abfa0148520fad9eff5b223155789"
       }
     },
     {
@@ -218,7 +218,7 @@
       ],
       "reviewEvidence": {
         "decisionFile": "LICENSES/reviews/linux-amd64.json",
-        "sha256": "27182fdc2cbe0fe9bb75a98bf8bfc1a7202ad8f7578e72d7882e3d441662c456"
+        "sha256": "e4f1ffd716e52c0b0a3bc579c059553d748abfa0148520fad9eff5b223155789"
       }
     },
     {
@@ -244,7 +244,7 @@
       ],
       "reviewEvidence": {
         "decisionFile": "LICENSES/reviews/linux-amd64.json",
-        "sha256": "27182fdc2cbe0fe9bb75a98bf8bfc1a7202ad8f7578e72d7882e3d441662c456"
+        "sha256": "e4f1ffd716e52c0b0a3bc579c059553d748abfa0148520fad9eff5b223155789"
       }
     },
     {
@@ -280,7 +280,7 @@
       ],
       "reviewEvidence": {
         "decisionFile": "LICENSES/reviews/linux-amd64.json",
-        "sha256": "27182fdc2cbe0fe9bb75a98bf8bfc1a7202ad8f7578e72d7882e3d441662c456"
+        "sha256": "e4f1ffd716e52c0b0a3bc579c059553d748abfa0148520fad9eff5b223155789"
       }
     },
     {
@@ -316,7 +316,7 @@
       ],
       "reviewEvidence": {
         "decisionFile": "LICENSES/reviews/linux-amd64.json",
-        "sha256": "27182fdc2cbe0fe9bb75a98bf8bfc1a7202ad8f7578e72d7882e3d441662c456"
+        "sha256": "e4f1ffd716e52c0b0a3bc579c059553d748abfa0148520fad9eff5b223155789"
       }
     },
     {
@@ -352,7 +352,7 @@
       ],
       "reviewEvidence": {
         "decisionFile": "LICENSES/reviews/linux-amd64.json",
-        "sha256": "27182fdc2cbe0fe9bb75a98bf8bfc1a7202ad8f7578e72d7882e3d441662c456"
+        "sha256": "e4f1ffd716e52c0b0a3bc579c059553d748abfa0148520fad9eff5b223155789"
       }
     },
     {
@@ -388,7 +388,7 @@
       ],
       "reviewEvidence": {
         "decisionFile": "LICENSES/reviews/linux-amd64.json",
-        "sha256": "27182fdc2cbe0fe9bb75a98bf8bfc1a7202ad8f7578e72d7882e3d441662c456"
+        "sha256": "e4f1ffd716e52c0b0a3bc579c059553d748abfa0148520fad9eff5b223155789"
       }
     },
     {
@@ -414,7 +414,7 @@
       ],
       "reviewEvidence": {
         "decisionFile": "LICENSES/reviews/linux-amd64.json",
-        "sha256": "27182fdc2cbe0fe9bb75a98bf8bfc1a7202ad8f7578e72d7882e3d441662c456"
+        "sha256": "e4f1ffd716e52c0b0a3bc579c059553d748abfa0148520fad9eff5b223155789"
       }
     },
     {
@@ -460,7 +460,7 @@
       ],
       "reviewEvidence": {
         "decisionFile": "LICENSES/reviews/linux-amd64.json",
-        "sha256": "27182fdc2cbe0fe9bb75a98bf8bfc1a7202ad8f7578e72d7882e3d441662c456"
+        "sha256": "e4f1ffd716e52c0b0a3bc579c059553d748abfa0148520fad9eff5b223155789"
       }
     },
     {
@@ -496,13 +496,13 @@
       ],
       "reviewEvidence": {
         "decisionFile": "LICENSES/reviews/linux-amd64.json",
-        "sha256": "27182fdc2cbe0fe9bb75a98bf8bfc1a7202ad8f7578e72d7882e3d441662c456"
+        "sha256": "e4f1ffd716e52c0b0a3bc579c059553d748abfa0148520fad9eff5b223155789"
       }
     },
     {
-      "id": "go-toolchain-1.27.1",
+      "id": "go-toolchain-1.27.5",
       "name": "Go toolchain and standard library",
-      "version": "1.27.1",
+      "version": "1.27.5",
       "artifactRoles": [
         "bmanga-go",
         "bmanga-scan"
@@ -510,29 +510,29 @@
       "reviewStatus": "human-reviewed",
       "files": [
         {
-          "path": "LICENSES/go/toolchain-go1.27.1/LICENSE",
+          "path": "LICENSES/go/toolchain-go1.27.5/LICENSE",
           "bytes": 1453,
           "sha256": "911f8f5782931320f5b8d1160a76365b83aea6447ee6c04fa6d5591467db9dad",
           "source": {
             "kind": "go-toolchain",
-            "locator": "go1.27.1/LICENSE",
-            "verifiedLocalToolchain": "go1.27.1"
+            "locator": "go1.27.5/LICENSE",
+            "verifiedLocalToolchain": "go1.27.5"
           }
         },
         {
-          "path": "LICENSES/go/toolchain-go1.27.1/PATENTS",
+          "path": "LICENSES/go/toolchain-go1.27.5/PATENTS",
           "bytes": 1303,
           "sha256": "96f408bfae65bf137fc2525d3ecb030271c50c1e90799f87abf8846d8dd505cc",
           "source": {
             "kind": "go-toolchain",
-            "locator": "go1.27.1/PATENTS",
-            "verifiedLocalToolchain": "go1.27.1"
+            "locator": "go1.27.5/PATENTS",
+            "verifiedLocalToolchain": "go1.27.5"
           }
         }
       ],
       "reviewEvidence": {
         "decisionFile": "LICENSES/reviews/linux-amd64.json",
-        "sha256": "27182fdc2cbe0fe9bb75a98bf8bfc1a7202ad8f7578e72d7882e3d441662c456"
+        "sha256": "e4f1ffd716e52c0b0a3bc579c059553d748abfa0148520fad9eff5b223155789"
       }
     },
     {
@@ -558,7 +558,7 @@
       ],
       "reviewEvidence": {
         "decisionFile": "LICENSES/reviews/linux-amd64.json",
-        "sha256": "27182fdc2cbe0fe9bb75a98bf8bfc1a7202ad8f7578e72d7882e3d441662c456"
+        "sha256": "e4f1ffd716e52c0b0a3bc579c059553d748abfa0148520fad9eff5b223155789"
       }
     },
     {
@@ -584,44 +584,44 @@
       ],
       "reviewEvidence": {
         "decisionFile": "LICENSES/reviews/linux-amd64.json",
-        "sha256": "27182fdc2cbe0fe9bb75a98bf8bfc1a7202ad8f7578e72d7882e3d441662c456"
+        "sha256": "e4f1ffd716e52c0b0a3bc579c059553d748abfa0148520fad9eff5b223155789"
       }
     },
     {
-      "id": "npm:rolldown@1.2.9",
+      "id": "npm:rolldown@1.2.19",
       "name": "rolldown",
-      "version": "1.2.9",
+      "version": "1.2.19",
       "artifactRoles": [
         "browser-injected-modulepreload-runtime"
       ],
       "reviewStatus": "human-reviewed",
       "files": [
         {
-          "path": "LICENSES/npm/rolldown@1.2.9/LICENSE",
+          "path": "LICENSES/npm/rolldown@1.2.19/LICENSE",
           "bytes": 1302,
           "sha256": "23ecfff35a5a2e80d92142f75228912c3b1abc4b5a8337a821ff4397e2f9f734",
           "source": {
             "kind": "npm-ci-install",
             "locator": "node_modules/rolldown/LICENSE",
-            "lockIntegrity": "sha512-hx/Pv0N1haXRb11qkfnK5MXB/iqr7i0yjWQqmO9uHqZpBgQSqzc8UsSnEpalsh+j1I8qQ2CkXAkJC8Br3dKSlg==",
-            "lockResolved": "https://registry.npmjs.org/rolldown/-/rolldown-1.2.9.tgz"
+            "lockIntegrity": "sha512-QIiV1J9d0pzN4jeeTH4sjPy0AZ6cAy2cG0ExeoE1+U8Rvj+hR3gYkokx0YbeUNGlZqiQJJ2utcETe0oKXwzsuA==",
+            "lockResolved": "https://registry.npmjs.org/rolldown/-/rolldown-1.2.19.tgz"
           }
         },
         {
-          "path": "LICENSES/npm/rolldown@1.2.9/THIRD-PARTY-LICENSE",
+          "path": "LICENSES/npm/rolldown@1.2.19/THIRD-PARTY-LICENSE",
           "bytes": 2209,
           "sha256": "a877291d800ed43692f3f9ae09d8e01cc6f7293ad39d43896059c188ffbb8b7c",
           "source": {
             "kind": "npm-ci-install",
             "locator": "node_modules/rolldown/THIRD-PARTY-LICENSE",
-            "lockIntegrity": "sha512-hx/Pv0N1haXRb11qkfnK5MXB/iqr7i0yjWQqmO9uHqZpBgQSqzc8UsSnEpalsh+j1I8qQ2CkXAkJC8Br3dKSlg==",
-            "lockResolved": "https://registry.npmjs.org/rolldown/-/rolldown-1.2.9.tgz"
+            "lockIntegrity": "sha512-QIiV1J9d0pzN4jeeTH4sjPy0AZ6cAy2cG0ExeoE1+U8Rvj+hR3gYkokx0YbeUNGlZqiQJJ2utcETe0oKXwzsuA==",
+            "lockResolved": "https://registry.npmjs.org/rolldown/-/rolldown-1.2.19.tgz"
           }
         }
       ],
       "reviewEvidence": {
         "decisionFile": "LICENSES/reviews/linux-amd64.json",
-        "sha256": "27182fdc2cbe0fe9bb75a98bf8bfc1a7202ad8f7578e72d7882e3d441662c456"
+        "sha256": "e4f1ffd716e52c0b0a3bc579c059553d748abfa0148520fad9eff5b223155789"
       }
     },
     {
@@ -647,33 +647,33 @@
       ],
       "reviewEvidence": {
         "decisionFile": "LICENSES/reviews/linux-amd64.json",
-        "sha256": "27182fdc2cbe0fe9bb75a98bf8bfc1a7202ad8f7578e72d7882e3d441662c456"
+        "sha256": "e4f1ffd716e52c0b0a3bc579c059553d748abfa0148520fad9eff5b223155789"
       }
     },
     {
-      "id": "npm:vite@8.3.0",
+      "id": "npm:vite@8.3.3",
       "name": "vite",
-      "version": "8.3.0",
+      "version": "8.3.3",
       "artifactRoles": [
         "browser-injected-runtime"
       ],
       "reviewStatus": "human-reviewed",
       "files": [
         {
-          "path": "LICENSES/npm/vite@8.3.0/LICENSE.md",
-          "bytes": 112425,
-          "sha256": "387dd7baa307083401a27c58c362c30832f5ba1dba84f10cc22c33401523f45c",
+          "path": "LICENSES/npm/vite@8.3.3/LICENSE.md",
+          "bytes": 108786,
+          "sha256": "a47172e44a86a7e2cd1c16282341f7726ec60caafe3a6166fe3e0602005b6fa6",
           "source": {
             "kind": "npm-ci-install",
             "locator": "node_modules/vite/LICENSE.md",
-            "lockIntegrity": "sha512-lhZBVvEHefgE+HQZC9O7EBJgCU/nVzFNl7vkS4RE0APtWLP02/8QVIkQtzBxPquh7lq5/78NHipTj7ODQ6XuyQ==",
-            "lockResolved": "https://registry.npmjs.org/vite/-/vite-8.3.0.tgz"
+            "lockIntegrity": "sha512-cTAldKPImjg6c+gk48U19POPn3GCBzZwpdsN8ZMEEcbpes+6/wvfqUd0C2y3qYY4wsj8PwgFwrZ/1jBPVttMSg==",
+            "lockResolved": "https://registry.npmjs.org/vite/-/vite-8.3.3.tgz"
           }
         }
       ],
       "reviewEvidence": {
         "decisionFile": "LICENSES/reviews/linux-amd64.json",
-        "sha256": "27182fdc2cbe0fe9bb75a98bf8bfc1a7202ad8f7578e72d7882e3d441662c456"
+        "sha256": "e4f1ffd716e52c0b0a3bc579c059553d748abfa0148520fad9eff5b223155789"
       }
     }
   ]
