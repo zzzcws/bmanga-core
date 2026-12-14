@@ -6,6 +6,11 @@ Semantic Versioning; alpha releases may still change compatibility boundaries.
 
 ## Unreleased
 
+## [0.1.0-alpha.10] - 2026-12-14
+
+The prebuilt Linux/amd64 image now opens scanned image folders directly.
+Existing users can keep the same library mount and data volume.
+
 ### Fixed
 
 - Opening a scanned image folder no longer stalls while waiting for a page
@@ -19,6 +24,12 @@ Semantic Versioning; alpha releases may still change compatibility boundaries.
 - Added mobile Chromium and WebKit coverage for failed requests, rotation,
   reconnect, foreground resume and recovery after a frontend upgrade.
 - Refreshed desktop and mobile screenshots and the three Compose quick starts.
+
+### Verification
+
+- Release-specific Ed25519 tag signing key fingerprint:
+  `SHA256:rmpGfUK9ta5MIIHGyx2o/yhXWKfD/x30H2KQ/ul9fqo`.
+  The container uses the release workflow's separate keyless signature.
 
 ## [0.1.0-alpha.9] - 2026-12-14
 
