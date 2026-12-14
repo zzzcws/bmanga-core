@@ -34,7 +34,7 @@ external modules:
 - `modernc.org/memory` 1.12.1
 - `modernc.org/sqlite` 1.58.0
 
-The bundle also preserves Go 1.27.1 `LICENSE` and `PATENTS`, the `PATENTS`
+The bundle also preserves Go 1.27.5 `LICENSE` and `PATENTS`, the `PATENTS`
 files for the `golang.org/x/*` modules, and applicable modernc supplemental
 files including `LICENSE-3RD-PARTY.md`, `LICENSE-GO`, `LICENSE-MMAP-GO`, and
 `LICENSE-SQLITE`.
@@ -55,9 +55,9 @@ evidence is recorded in
 `LICENSES/reviews/sqlite-v1.58.0-linux-amd64-technical.json`.
 
 The browser production tree contains React 19.3.0, React DOM 19.3.0, and
-Scheduler 0.28.0. The built bundle additionally contains Vite 8.3.0 injected
-runtime code and Rolldown 1.2.9's module-preload polyfill, so their complete
-published license files are included. Rolldown 1.2.9's npm archive includes
+Scheduler 0.28.0. The built bundle additionally contains Vite 8.3.3 injected
+runtime code and Rolldown 1.2.19's module-preload polyfill, so their complete
+published license files are included. Rolldown 1.2.19's npm archive includes
 both `LICENSE` and `THIRD-PARTY-LICENSE`; the inventory copies both files from
 the exact locked installation and verifies their source metadata and hashes.
 

@@ -58,6 +58,8 @@ import type {
 } from "./types";
 
 export interface ReaderState {
+  readAt: string;
+  previousItem?: WorkSummary;
   item: WorkSummary;
   pages: PagesResponse;
   index: number;
@@ -426,12 +428,17 @@ export function decodeReaderImage(url: string, signal: AbortSignal): Promise<{ w
 }
 
 export type ReaderPageAsset = {
+  reusable?: Blob;
+  fetchMs: number;
+  transfer: { bytes: number; bodyMs: number };
   height: number;
   objectURL: string;
   width: number;
 };
 
 export type ReaderPagePrefetchPlan = {
+  depth: number;
+  staggerMs: number;
   cacheKey: string;
   candidateID: string;
   count: number;
@@ -450,19 +457,31 @@ export class ReaderPageResponseError extends Error {
   }
 }
 
-export async function loadReaderPageAsset(url: string, signal: AbortSignal): Promise<ReaderPageAsset> {
-  const response = await fetch(url, {
+export async function loadReaderPageAsset(url: string, signal: AbortSignal, cached?: Blob): Promise<ReaderPageAsset> {
+  const start = performance.now();
+  const response = cached ? null : await fetch(url, {
     signal,
     credentials: "same-origin",
     headers: { Accept: "image/avif,image/webp,image/png,image/jpeg,image/*,*/*;q=0.8" },
   });
-  if (!response.ok) throw new ReaderPageResponseError(response.status);
-  const blob = await response.blob();
+  if (response && !response.ok) throw new ReaderPageResponseError(response.status);
+  const headersAt = performance.now();
+  const blob = cached ?? await response!.blob();
+  const policy = response?.headers.get("Cache-Control") || "";
+  // A cache hit is single-use: reopening cannot extend the original retention window.
+  const maxAge = Number(/(?:^|,)\s*max-age=(\d+)\s*(?:,|$)/i.exec(policy)?.[1]);
+  const age = Number(response?.headers.get("Age") || 0);
+  const reusable = maxAge - age >= 180 && !/no-store|no-cache|must-revalidate/i.test(policy)
+    && new URL(url, location.href).searchParams.get("manifest") ? blob : undefined;
+  const received = performance.now();
   if (!blob.size) throw new Error("这一页没有返回有效图片。");
   const objectURL = URL.createObjectURL(blob);
   try {
     const naturalSize = await decodeReaderImage(objectURL, signal);
-    return { objectURL, width: naturalSize.width, height: naturalSize.height };
+    return {
+      objectURL, width: naturalSize.width, height: naturalSize.height,
+      reusable, fetchMs: cached ? 0 : received - start, transfer: { bytes: blob.size, bodyMs: received - headersAt },
+    };
   } catch (reason) {
     URL.revokeObjectURL(objectURL);
     throw reason;

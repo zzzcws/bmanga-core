@@ -135,8 +135,13 @@ function entryMeta(
 }
 
 export function SeriesDirectory({ data, activeCandidateID, progressLoading = false, progressUnknown = false, locateRevision = 0, onOpen }: SeriesDirectoryProps) {
-  const { locale, number, text } = useI18n();
+  const { locale, number, text, tr } = useI18n();
+  const [query, setQuery] = useState("");
   const outline = useMemo(() => buildSeriesOutline(data, locale), [data, locale]);
+  const needle = query.trim().normalize("NFKC").toLowerCase();
+  const results = useMemo(() => needle ? outline.entries.filter(item =>
+    [item.item_label, item.title, item.display_title, item.sequence_number].some(value =>
+      String(value ?? "").normalize("NFKC").toLowerCase().includes(needle))) : [], [outline, needle]);
   const activeSectionIndex = Math.max(0, outline.sections.findIndex((section) => section.groups.some((group) => groupContains(group, activeCandidateID))));
   const [openSections, setOpenSections] = useState<Set<number>>(() => new Set([activeSectionIndex]));
   const userNavigatedRef = useRef(false);
@@ -172,6 +177,7 @@ export function SeriesDirectory({ data, activeCandidateID, progressLoading = fal
   useEffect(() => {
     if (lastLocateRef.current === locateRevision) return undefined;
     lastLocateRef.current = locateRevision;
+    setQuery("");
     const section = outline.sections[activeSectionIndex];
     if (!section || !activeCandidateID) return undefined;
     const groupIndex = section.groups.findIndex((group) => groupContains(group, activeCandidateID));
@@ -223,6 +229,21 @@ export function SeriesDirectory({ data, activeCandidateID, progressLoading = fal
         <div><span>{text(copy.readingOrder)}</span><h2>{text(copy.directoryTitle)}</h2></div>
         <p>{data.sectioned ? data.section_summary : (data.series.item_summary || text(copy.entries, { count: number(outline.entries.length) }))}</p>
       </header>
+      {outline.entries.length > 1 && <div className="chapter-search">
+        <input type="search" value={query} onChange={event => setQuery(event.target.value)}
+          aria-label={tr("搜索章节", "Find a chapter", "章を検索")}
+          placeholder={tr("搜索话号或章节名", "Chapter number or title", "話数・タイトルを検索")} />
+        {needle && <span role="status">{tr("{n} 项", "{n} results", "{n} 件", { n: number(results.length) })}</span>}
+      </div>}
+      {needle ? <div className="chapter-results">
+        {results.slice(0, 40).map(item =>
+          <button key={item.candidate_id} type="button" disabled={!item.can_read || progressLoading}
+            onClick={() => onOpen(item, nextSeriesReadableFromOutline(outline, item.candidate_id))}>
+            <span>{itemTitle(item, text(copy.unnamedEntry))}</span>
+            <small>{progressLoading ? text(copy.progressChecking) : progressUnknown ? text(copy.progressUnknown) : progressLabel(item, text, number)}</small>
+          </button>)}
+        {results.length > 40 && <p>{tr("仅显示前 40 项，请细化搜索。", "Showing the first 40. Refine your search.", "先頭の40件を表示中です。検索を絞り込んでください。")}</p>}
+      </div> : <>
       {outline.sections.length > 1 ? (
         <nav className="series-section-nav" aria-label={text(copy.sectionNavigation)}>
           {outline.sections.map((section, index) => <button type="button" className={index === activeSectionIndex ? "active" : ""} onClick={() => jumpToSection(index)} key={section.key}><span>{number(index + 1, { minimumIntegerDigits: 2, useGrouping: false })}</span>{section.title}</button>)}
@@ -304,6 +325,7 @@ export function SeriesDirectory({ data, activeCandidateID, progressLoading = fal
           );
         })}
       </div>
+      </>}
     </section>
   );
 }

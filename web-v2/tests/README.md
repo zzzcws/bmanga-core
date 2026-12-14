@@ -15,6 +15,7 @@ export BMANGA_UI_SMOKE_TOOL_ROOT=/tmp/bmanga-ui-tools
 cd web-v2
 node tests/detail-opening-ui-smoke.mjs
 node tests/webtoon-ui-smoke.mjs
+node tests/reading-room-ui-smoke.mjs
 ```
 
 On Windows set `BMANGA_UI_SMOKE_TOOL_ROOT` to the separate tooling directory.
@@ -24,6 +25,11 @@ system Chrome/Edge. Set `PLAYWRIGHT_BROWSERS_PATH` when using a separate browser
 cache. Prefer the matching Chromium for final regression checks so that an older
 system browser cannot mask a browser-specific race. No package/lockfile edits
 or runtime browser dependency are needed.
+
+The reading-room scenario covers appearance preferences, centering both halves
+of a spread, mobile controls, opt-in resume, chapter and creator navigation,
+failed pages, a missing directory module and top-level recovery. The mobile
+strip scenario also checks page hide during a pending scroll save.
 
 Coverage includes directory-first loading behind a deliberately held progress
 response, failed-progress retry without an unread claim, stale response/session

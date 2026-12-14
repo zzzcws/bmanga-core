@@ -6,6 +6,31 @@ Semantic Versioning; alpha releases may still change compatibility boundaries.
 
 ## Unreleased
 
+## [0.1.0-alpha.9] - 2026-12-14
+
+### Added
+
+- Paper, night and system themes, adjustable cover sizes, cross-group
+  chapter search, previous chapter navigation and same-creator reading.
+- A prompt to resume a newer position from the same library without moving
+  the current reader automatically. Mobile layout and jump controls share a
+  collapsible Tools menu.
+- Synthetic browser coverage for reader navigation and recovery.
+
+### Fixed
+
+- Keep split spreads centered across viewport changes. Protect the shelf
+  from detail errors and provide a recovery screen for unexpected failures.
+- Save progress only for displayed pages. Preserve pending long-strip scroll
+  positions on page hide and avoid rewriting progress on passive resizes.
+
+### Changed
+
+- Prioritize visible covers, let the library render during slow position
+  checks, pace prefetch and bound compressed page reuse in memory.
+- Refresh the Go 1.27.5 build profile, Vite 8.3.3, Rolldown 1.2.19 and
+  the matching license inventory for Linux/amd64.
+
 ## [0.1.0-alpha.8] - 2026-09-18
 
 ### Fixed

@@ -200,19 +200,22 @@
 }
 
 .library-grid .book-info {
+  display: block;
   padding: 12px 0 0;
 }
 
 .library-grid .book-title {
-  font-size: 13px;
+  font-size: 16px;
   line-height: 1.45;
 }
 
+.library-grid .book-kind { font-size: 11px; }
+.library-grid .book-index { display: none; }
 .library-grid .book-meta {
   margin-top: 6px;
   color: var(--text-secondary);
-  font-size: 9px;
-  letter-spacing: 0.42px;
+  font-size: 12px;
+  letter-spacing: 0.15px;
   text-transform: none;
 }
 

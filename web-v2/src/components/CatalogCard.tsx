@@ -1,4 +1,4 @@
-import { memo } from "react";
+import { memo, useLayoutEffect, useRef, useState } from "react";
 
 import { useI18n, type LocalizedText } from "../i18n";
 import { coverUrl } from "../lib/api";
@@ -129,13 +129,32 @@ export function Cover({ item, size = 640, eager = false, decorative = false }: C
   const id = itemCoverID(item);
   const progress = progressFor(item);
   const responsiveCardCover = size === 640;
+  const cover = useRef<HTMLDivElement>(null);
+  const [visibleID, reveal] = useState("");
+  const requested = eager || !responsiveCardCover || visibleID === id;
+  useLayoutEffect(() => {
+    const node = cover.current;
+    if (!node || !id || requested) return;
+    const rect = node.getBoundingClientRect();
+    if ((rect.top < window.innerHeight && rect.bottom > 0) || typeof IntersectionObserver === "undefined") {
+      reveal(id);
+      return;
+    }
+    let timer: number | undefined;
+    const observer = new IntersectionObserver(([entry]) => {
+      window.clearTimeout(timer);
+      if (entry?.isIntersecting) timer = window.setTimeout(() => reveal(id), 75);
+    }, { rootMargin: "120px 0px" });
+    observer.observe(node);
+    return () => { observer.disconnect(); window.clearTimeout(timer); };
+  }, [id, requested]);
   return (
-    <div className="book-cover">
+    <div ref={cover} className="book-cover">
       {id ? (
         <img
           key={`${id}:${size}`}
-          src={coverUrl(id, responsiveCardCover ? 420 : size)}
-          srcSet={responsiveCardCover ? `${coverUrl(id, 420)} 1x, ${coverUrl(id, 640)} 2x` : undefined}
+          src={requested ? coverUrl(id, responsiveCardCover ? 420 : size) : undefined}
+          srcSet={requested && responsiveCardCover ? `${coverUrl(id, 420)} 1x, ${coverUrl(id, 640)} 2x` : undefined}
           width={3}
           height={4}
           alt={decorative ? "" : text(copy.cover, { title: itemTitle(item, locale) })}

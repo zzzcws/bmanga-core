@@ -22,17 +22,17 @@ from typing import Any
 
 REPO = Path(__file__).resolve().parents[1]
 LICENSES = REPO / "LICENSES"
-GO_VERSION = "1.27.1"
+GO_VERSION = "1.27.5"
 NODE_VERSION = "24.19.0"
-GO_MOD_SHA256 = "ac0141141ed02f0d04c996c529c5019a024e02b0f1d195548e3389bbdd9c62c6"
+GO_MOD_SHA256 = "f04917e80b8e82a9407c181e4ae99f4aac1f53c4bfc2fea74a7965d7bced88d5"
 GO_SUM_SHA256 = "6d9911f44208f341ed27d815879ad38587303e78fe0167053b6801e0c85a24cb"
-PACKAGE_JSON_SHA256 = "7c4b935ff4b5f2b20931c42fdff1ca858a6e29a990e4d969e1de99b0ffccda34"
-PACKAGE_LOCK_SHA256 = "84cb7bfb2b0cd0a6080ab624dbbabe87cc409d00465135b92689f8fb90acc84f"
+PACKAGE_JSON_SHA256 = "90dbaa6b9eef049e3f1bbf8d269cc56f950f3e4b58f71c43869950256999b016"
+PACKAGE_LOCK_SHA256 = "87c1c6cfd69ac35c20ddd5f56b830f0a49633bd11d864c9b49935b4c31e06b1b"
 SQLITE_TECHNICAL_REVIEW = (
     "LICENSES/reviews/sqlite-v1.58.0-linux-amd64-technical.json"
 )
 SQLITE_TECHNICAL_REVIEW_SHA256 = (
-    "e39e4e886546457f9d61bd8641a5f2e0b83eccc9176627965ac91d23e55b7b5b"
+    "cd68326507b67a44d14d2d5849a0018a42ecd83fec6c1d1b6c06f3bb641f4602"
 )
 REVIEWED_SQLITE_PACKAGES = {
     "modernc.org/sqlite",
@@ -54,8 +54,8 @@ NODE_BUILD_IMAGE = (
     "sha256:3638d9a6fe4030bd716be989438248074489337ba3275657f93595428be4fc03"
 )
 GO_BUILD_IMAGE = (
-    "docker.io/library/golang:1.27.1-bookworm@"
-    "sha256:648f440f42a0958804efb24df176f806f9d353b41f1c0627f666428e40310f6b"
+    "docker.io/library/golang:1.27.5-bookworm@"
+    "sha256:d4287285014a0f2664e06158c254c19ac707abbdc2120e66cf6a5b6b6d29ed8f"
 )
 
 # module, version, [(source filename, reviewed SHA-256)]
@@ -153,13 +153,13 @@ NPM_COMPONENTS: list[tuple[str, str, str, list[tuple[str, str]]]] = [
     ),
     (
         "vite",
-        "8.3.0",
+        "8.3.3",
         "browser-injected-runtime",
-        [("LICENSE.md", "387dd7baa307083401a27c58c362c30832f5ba1dba84f10cc22c33401523f45c")],
+        [("LICENSE.md", "a47172e44a86a7e2cd1c16282341f7726ec60caafe3a6166fe3e0602005b6fa6")],
     ),
     (
         "rolldown",
-        "1.2.9",
+        "1.2.19",
         "browser-injected-modulepreload-runtime",
         [
             ("LICENSE", "23ecfff35a5a2e80d92142f75228912c3b1abc4b5a8337a821ff4397e2f9f734"),
@@ -309,7 +309,7 @@ def lock_package(lock: dict[str, Any], name: str, version: str) -> dict[str, Any
 def generate() -> None:
     go_mod_path = REPO / "go.mod"
     go_mod = go_mod_path.read_bytes()
-    if not re.search(rb"(?m)^go 1\.27\.1\r?$", go_mod):
+    if not re.search(rb"(?m)^go 1\.27\.5\r?$", go_mod):
         raise RuntimeError("go.mod no longer pins the reviewed Go version")
     if re.search(rb"(?m)^\s*replace(?:\s|\()", go_mod):
         raise RuntimeError("go.mod replace directives require a new provenance review")
@@ -353,7 +353,7 @@ def generate() -> None:
         '"${TARGETARCH}" != "amd64"',
         '"${TARGETPLATFORM}" != "linux/amd64"',
         'go env GOVERSION',
-        '"go1.27.1"',
+        '"go1.27.5"',
     ):
         if marker not in dockerfile:
             raise RuntimeError(f"Dockerfile no longer matches the no-base runtime profile: {marker}")
@@ -528,8 +528,8 @@ def generate() -> None:
                     {"name": "scheduler", "version": "0.28.0"},
                 ],
                 "injectedBuildRuntime": [
-                    {"name": "vite", "version": "8.3.0"},
-                    {"name": "rolldown", "version": "1.2.9"},
+                    {"name": "vite", "version": "8.3.3"},
+                    {"name": "rolldown", "version": "1.2.19"},
                 ],
                 "typeOnlyPackages": [
                     {"name": "@types/node", "version": "24.13.4"},

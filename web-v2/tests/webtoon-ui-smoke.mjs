@@ -135,6 +135,9 @@ try {
   assert(Math.abs(await page.locator(".reader-stage").evaluate((stage) => stage.scrollTop) - initialScroll) < 12, "Browser chrome resize lost strip reading position");
   await page.setViewportSize({ width: 390, height: 844 });
   await waitForReaderSettled("Auto");
+  assert(await page.locator(".reader-page-jump").isHidden());
+  await page.locator(".reader-tools-toggle").click();
+  assert(await page.locator(".reader-page-jump").isVisible());
   await page.locator(".reader-fit-toggle").getByRole("button", { name: "Fit page", exact: true }).evaluate((element) => element.click());
   await waitForReaderSettled("Fit page");
   assert(await page.locator(".reader-stage").evaluate((stage) => {
@@ -145,6 +148,7 @@ try {
   await waitForReaderSettled("Fit width");
   await page.locator(".reader-fit-toggle").getByRole("button", { name: "Auto", exact: true }).evaluate((element) => element.click());
   await assertStrip(0);
+  await page.locator(".reader-tools-toggle").click();
   await page.locator(".reader-stage").evaluate((stage) => {
     stage.scrollTop = 1000;
     // Resize may reach the app before the browser delivers its queued scroll
@@ -170,6 +174,14 @@ try {
   await assertStrip(0);
   const anchorReturned = await page.locator(".reader-stage").evaluate((stage) => stage.scrollTop / stage.scrollHeight);
   assert(Math.abs(anchorBefore - anchorReturned) < 0.02, `Returning width resize lost source-content anchor: ${anchorBefore} -> ${anchorReturned}`);
+  // A tab can leave before the scroll debounce runs.
+  await page.locator(".reader-stage").evaluate((stage) => {
+    stage.scrollTop = 723;
+    stage.dispatchEvent(new Event("scroll"));
+    window.dispatchEvent(new Event("pagehide"));
+  });
+  for (let attempt = 0; !saves.some(entry => entry.stage_scroll_top === 723) && attempt < 40; attempt++) await delay(25);
+  assert(saves.some(entry => entry.index === 0 && entry.stage_scroll_top === 723), "Page hide lost pending scroll position");
   // Keyboard navigation uses the same reader controls without touching source files.
   await page.locator(".reader-stage").focus();
   await page.keyboard.press("ArrowRight"); await assertStrip(1);

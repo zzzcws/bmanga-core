@@ -763,7 +763,13 @@ try {
     const hydrationPage = await hydrationContext.newPage();
     await hydrationPage.goto(`${base}/v2/library`, { waitUntil: "domcontentloaded" });
     await waitForLibraryCatalog(hydrationPage, 9, "分页测试作品 145");
-    await delay(750);
+    if (hydrationCase.name === "timeout") {
+      assert(await hydrationPage.getByRole("navigation", { name: "书库分页" }).locator("input").isDisabled());
+      await waitForLibraryCatalog(hydrationPage, 3, "分页测试作品 37");
+      const reads = hydrationStore.requests.filter(request => request.method === "GET");
+      assert(reads.every(request => request.started_at - reads[0].started_at < 1200),
+        "slow startup abandoned and restarted the shared page read");
+    } else await delay(750);
     assert.equal(
       hydrationStore.requests.filter((request) => request.method === "POST").length,
       0,

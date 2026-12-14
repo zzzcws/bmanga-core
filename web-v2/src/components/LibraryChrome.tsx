@@ -72,7 +72,6 @@ export function LibraryMasthead({
       <div className="library-title-block">
         <span className="eyebrow">{text(copy.collectionKicker)}</span>
         <h1 className="page-title">{text(copy.title)}</h1>
-        <p>{text(copy.description)}</p>
       </div>
       <aside className="library-edition" aria-label={text(copy.overview)}>
         <span>{text(copy.privateCatalogue)}</span>
@@ -95,12 +94,10 @@ export const LibraryToolbar = forwardRef<HTMLDivElement, {
   onSortChange: (sort: CatalogSort) => void;
 }>(function LibraryToolbar({ disabled = false, error, loading, mode, page, pages, sort, onModeChange, onSortChange }, ref) {
   const { number, text } = useI18n();
-  const currentMode = modeCopy[mode];
   const totalPages = error || loading ? "—" : number(pages);
   return (
     <div className="library-toolbar library-commandbar" aria-busy={loading} data-state={error ? "error" : loading ? "loading" : "ready"} ref={ref} tabIndex={-1}>
       <div className="library-scope">
-        <span className="library-control-label">{text(copy.browseScope)}</span>
         <div className="filter-tabs" role="group" aria-label={text(copy.contentType)}>
           {catalogModeOptions.map((option) => (
             <button
@@ -115,7 +112,6 @@ export const LibraryToolbar = forwardRef<HTMLDivElement, {
             </button>
           ))}
         </div>
-        <small className="library-scope-note">{error ? text(copy.libraryUnavailable) : loading ? text(copy.organizingScope) : text(currentMode.description)}</small>
       </div>
       <div className="library-command-meta">
         <span className="library-page-brief" aria-label={text(copy.pageLabel, { page: number(page), pages: totalPages })}>
