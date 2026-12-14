@@ -13,7 +13,7 @@ another published platform requires a new platform-specific inventory and
 review before that platform is enabled.
 
 The OCI aggregate license expression for this image is
-`Apache-2.0 AND BSD-2-Clause AND BSD-3-Clause AND CC0-1.0 AND ISC AND MIT AND LicenseRef-SQLite-Public-Domain`.
+`0BSD AND Apache-2.0 AND BSD-2-Clause AND BSD-3-Clause AND CC0-1.0 AND ISC AND MIT AND LicenseRef-SQLite-Public-Domain`.
 `LicenseRef-SQLite-Public-Domain` refers to
 `LICENSES/go/modernc.org/sqlite@v1.64.0/LICENSE-SQLITE`.
 
@@ -55,13 +55,16 @@ evidence is recorded in
 `LICENSES/reviews/sqlite-v1.64.0-linux-amd64-technical.json`.
 
 The browser production tree contains React 19.3.1, React DOM 19.3.1, and
-Scheduler 0.28.0. The built bundle additionally contains Vite 8.3.4 injected
-runtime code and Rolldown 1.2.19's module-preload polyfill, so their complete
-published license files are included. Rolldown 1.2.19's npm archive includes
+Scheduler 0.28.0. The built bundle additionally contains Vite 8.4.2 injected
+runtime code and Rolldown 1.4.0's module-preload polyfill, so their complete
+published license files are included. Rolldown 1.4.0's npm archive includes
 both `LICENSE` and `THIRD-PARTY-LICENSE`; the inventory copies both files from
 the exact locked installation and verifies their source metadata and hashes.
+The supplemental notice now includes MIT, BSD-3-Clause, Apache-2.0 and
+0BSD (tslib) terms. The aggregate label conservatively covers these notices;
+the full bundler and its WebAssembly tooling are not shipped as executables.
 
-`@types/node` 24.19.2 and `undici-types` 7.24.6 are aligned to the reviewed
+`@types/node` 24.19.5 and `undici-types` 7.24.6 are aligned to the reviewed
 Node.js 24 toolchain and recorded as type-only inputs in the artifact profile.
 They, `@vitejs/plugin-react`, TypeScript, PostCSS, Lightning CSS, native
 Rolldown/Lightning CSS bindings, and the other development dependencies are

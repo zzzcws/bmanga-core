@@ -26,8 +26,8 @@ GO_VERSION = "1.27.5"
 NODE_VERSION = "24.19.0"
 GO_MOD_SHA256 = "e710e36ca2a6fc7bf45485e6c460e35d3dc69b12c26575a2a28c4f40f426d66f"
 GO_SUM_SHA256 = "5c741f10c6766ab7658de8254cdbe0bb295165dcb345c417906dd12b2d58b9ac"
-PACKAGE_JSON_SHA256 = "f33a1866e63fc4b77d5af889e6578ac8299edd4cdd8d75fe0e2ccf83bdc97376"
-PACKAGE_LOCK_SHA256 = "49c55881dcde3bc83033dadb72b2e9785e65b893b38b8c413871b5b67a6e4711"
+PACKAGE_JSON_SHA256 = "4e72bfa919a7c5328d46aa565d99157780bf9465a594439cdfc41d8928067a31"
+PACKAGE_LOCK_SHA256 = "d3a374d6f50d9bc097f53aac0631ba21323a48363ee19ab049798db148c8265d"
 SQLITE_TECHNICAL_REVIEW = (
     "LICENSES/reviews/sqlite-v1.64.0-linux-amd64-technical.json"
 )
@@ -153,19 +153,19 @@ NPM_COMPONENTS: list[tuple[str, str, str, list[tuple[str, str]]]] = [
     ),
     (
         "vite",
-        "8.3.4",
+        "8.4.2",
         "browser-injected-runtime",
-        [("LICENSE.md", "a47172e44a86a7e2cd1c16282341f7726ec60caafe3a6166fe3e0602005b6fa6")],
+        [("LICENSE.md", "08e33b877348f46a921426e3defcc97d010e720a20e21ebf008ce5d655d1e7aa")],
     ),
     (
         "rolldown",
-        "1.2.19",
+        "1.4.0",
         "browser-injected-modulepreload-runtime",
         [
             ("LICENSE", "23ecfff35a5a2e80d92142f75228912c3b1abc4b5a8337a821ff4397e2f9f734"),
             (
                 "THIRD-PARTY-LICENSE",
-                "a877291d800ed43692f3f9ae09d8e01cc6f7293ad39d43896059c188ffbb8b7c",
+                "06ca95d152cebd84d9b67ca6db331a35918fc6a4958f7fb4c6f235a86f74f8e0",
             ),
         ],
     ),
@@ -395,8 +395,8 @@ def generate() -> None:
     if sha256(package_json_path.read_bytes()) != PACKAGE_JSON_SHA256:
         raise RuntimeError("package.json changed; update the reviewed artifact profile first")
     package_json = json.loads(package_json_path.read_text(encoding="utf-8"))
-    if (package_json.get("devDependencies") or {}).get("@types/node") != "24.19.2":
-        raise RuntimeError("generator requires @types/node 24.19.2 for the Node 24 profile")
+    if (package_json.get("devDependencies") or {}).get("@types/node") != "24.19.5":
+        raise RuntimeError("generator requires @types/node 24.19.5 for the Node 24 profile")
     if sha256(lock_path.read_bytes()) != PACKAGE_LOCK_SHA256:
         raise RuntimeError("package-lock changed; update the reviewed artifact profile first")
     lock = json.loads(lock_path.read_text(encoding="utf-8"))
@@ -404,7 +404,7 @@ def generate() -> None:
     if {
         ("@types/node", (lock_packages.get("node_modules/@types/node") or {}).get("version")),
         ("undici-types", (lock_packages.get("node_modules/undici-types") or {}).get("version")),
-    } != {("@types/node", "24.19.2"), ("undici-types", "7.24.6")}:
+    } != {("@types/node", "24.19.5"), ("undici-types", "7.24.6")}:
         raise RuntimeError("locked Node type packages differ from the reviewed Node 24 profile")
     node_modules = REPO / "web-v2" / "node_modules"
     if not node_modules.is_dir():
@@ -528,11 +528,11 @@ def generate() -> None:
                     {"name": "scheduler", "version": "0.28.0"},
                 ],
                 "injectedBuildRuntime": [
-                    {"name": "vite", "version": "8.3.4"},
-                    {"name": "rolldown", "version": "1.2.19"},
+                    {"name": "vite", "version": "8.4.2"},
+                    {"name": "rolldown", "version": "1.4.0"},
                 ],
                 "typeOnlyPackages": [
-                    {"name": "@types/node", "version": "24.19.2"},
+                    {"name": "@types/node", "version": "24.19.5"},
                     {"name": "undici-types", "version": "7.24.6"},
                 ],
             },
