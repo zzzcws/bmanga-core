@@ -5,6 +5,10 @@ updates:
     schedule:
       interval: weekly
     open-pull-requests-limit: 5
+    groups:
+      go-runtime:
+        patterns: ["*"]
+        update-types: ["minor", "patch"]
   - package-ecosystem: npm
     directory: /web-v2
     schedule:
@@ -19,6 +23,9 @@ updates:
           - "react-dom"
           - "@types/react"
           - "@types/react-dom"
+      web-tooling:
+        patterns: ["*"]
+        update-types: ["minor", "patch"]
     # Types must track the reviewed Node 24 builder. Revisit this only together
     # with a Node runtime/profile upgrade; keep 24.x updates enabled.
     ignore:
@@ -29,6 +36,10 @@ updates:
     schedule:
       interval: weekly
     open-pull-requests-limit: 5
+    groups:
+      workflow-actions:
+        patterns: ["*"]
+        update-types: ["minor", "patch"]
   - package-ecosystem: docker
     directory: /
     schedule:

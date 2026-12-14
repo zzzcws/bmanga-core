@@ -1,6 +1,6 @@
 # Synthetic browser regression tests
 
-These tests launch their own loopback Vite child and a headless Chromium browser.
+These tests launch their own loopback Vite child and headless browsers.
 Every API, cover and page request is mocked. Unexpected API requests and external
 origins fail closed. Fixtures are generated titles, identities and geometric SVGs;
 no library, account, source service or private deployment is required or contacted.
@@ -10,12 +10,14 @@ browser tooling separate from application dependencies:
 
 ```sh
 npm install --prefix /tmp/bmanga-ui-tools --ignore-scripts --no-audit --no-fund --package-lock=false playwright-core@1.59.1
-node /tmp/bmanga-ui-tools/node_modules/playwright-core/cli.js install --with-deps chromium
+node /tmp/bmanga-ui-tools/node_modules/playwright-core/cli.js install --with-deps chromium webkit
 export BMANGA_UI_SMOKE_TOOL_ROOT=/tmp/bmanga-ui-tools
 cd web-v2
 node tests/detail-opening-ui-smoke.mjs
 node tests/webtoon-ui-smoke.mjs
 node tests/reading-room-ui-smoke.mjs
+node ../tools/build-web-assets.mjs
+node tests/mobile-recovery-ui-smoke.mjs
 ```
 
 On Windows set `BMANGA_UI_SMOKE_TOOL_ROOT` to the separate tooling directory.
@@ -25,6 +27,15 @@ system Chrome/Edge. Set `PLAYWRIGHT_BROWSERS_PATH` when using a separate browser
 cache. Prefer the matching Chromium for final regression checks so that an older
 system browser cannot mask a browser-specific race. No package/lockfile edits
 or runtime browser dependency are needed.
+
+Mobile recovery runs against the production build with touch input in Chromium
+and WebKit. It tests page retry, a failed progress write followed by reconnect,
+rotation while reading half a spread, foreground resume and a missing hashed
+module after an upgrade. Device profiles and synthetic lifecycle events cannot
+reproduce iOS memory pressure. On a physical phone, leave the reader in the
+background, rotate, reconnect and return after an update. Check that the same
+half stays centered or a working recovery action appears, and that a newer
+position from another device is offered rather than applied silently.
 
 The reading-room scenario covers appearance preferences, centering both halves
 of a spread, mobile controls, opt-in resume, chapter and creator navigation,

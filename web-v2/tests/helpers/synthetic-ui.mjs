@@ -71,11 +71,13 @@ export const coverSVG = '<svg xmlns="http://www.w3.org/2000/svg" width="420" hei
 /** A real browser with only synthetic same-origin API/asset responses. Unknown
  * API requests fail closed; the Vite proxy also points at a closed loopback port.
  * Playwright is a separately installed test tool, never a runtime dependency. */
-export async function syntheticUI({ routeAPI, viewport = { width: 390, height: 844 }, deviceScaleFactor = 3 }) {
+export async function syntheticUI({ routeAPI, viewport = { width: 390, height: 844 }, deviceScaleFactor = 3, mobile = false, production = false, engine = "chromium" }) {
   const viteEntry = join(webRoot, "node_modules", "vite", "bin", "vite.js");
   assert(existsSync(viteEntry), "Run npm ci in web-v2 before the synthetic UI smoke");
-  const { chromium } = createRequire(join(toolRoot, "package.json"))("playwright-core");
-  const executablePath = [process.env.BMANGA_UI_SMOKE_BROWSER,
+  const { chromium, webkit, devices } = createRequire(join(toolRoot, "package.json"))("playwright-core");
+  assert(["chromium", "webkit"].includes(engine));
+  const browserType = engine === "webkit" ? webkit : chromium;
+  const executablePath = engine === "webkit" ? webkit.executablePath() : [process.env.BMANGA_UI_SMOKE_BROWSER,
     chromium.executablePath(),
     "C:/Program Files/Google/Chrome/Application/chrome.exe",
     "C:/Program Files (x86)/Microsoft/Edge/Application/msedge.exe"].find((path) => path && existsSync(path));
@@ -88,7 +90,7 @@ export async function syntheticUI({ routeAPI, viewport = { width: 390, height: 8
   const port = listener.address().port;
   await new Promise((resolveClose) => listener.close(resolveClose));
   const base = `http://127.0.0.1:${port}`;
-  const vite = spawn(process.execPath, [viteEntry, "--host", "127.0.0.1", "--port", String(port), "--strictPort"], {
+  const vite = spawn(process.execPath, [viteEntry, ...(production ? ["preview"] : []), "--host", "127.0.0.1", "--port", String(port), "--strictPort"], {
     cwd: webRoot, windowsHide: true, stdio: "ignore",
     env: { ...process.env, BMANGA_VITE_BACKEND: "http://127.0.0.1:1" },
   });
@@ -111,8 +113,11 @@ export async function syntheticUI({ routeAPI, viewport = { width: 390, height: 8
       await delay(100);
     }
     assert(ready, "Owned Vite process did not become ready");
-    browser = await chromium.launch({ executablePath, headless: true });
-    const context = await browser.newContext({ viewport, deviceScaleFactor, serviceWorkers: "block", reducedMotion: "reduce" });
+    browser = await browserType.launch({ executablePath, headless: true });
+    const context = await browser.newContext({
+      ...(mobile ? devices[engine === "webkit" ? "iPhone 13" : "Pixel 5"] : {}),
+      viewport, deviceScaleFactor, serviceWorkers: "block", reducedMotion: "reduce",
+    });
     context.setDefaultTimeout(10_000);
     await context.addInitScript(() => {
       localStorage.setItem("bmanga.uiLocale.v1", "en");

@@ -339,7 +339,7 @@ class GoLinkageColdCacheTest(unittest.TestCase):
             shutil.copy2(SOURCE_REPO / name, self.repo / name)
         self.manifest = json.loads((SOURCE_REPO / "LICENSES/manifest.json").read_text(encoding="utf-8"))
         self.modcache = self.repo / "empty-module-cache"
-        self.license = self.modcache / "modernc.org/sqlite@v1.58.0/LICENSE-SQLITE_VEC"
+        self.license = self.modcache / "modernc.org/sqlite@v1.64.0/LICENSE-SQLITE_VEC"
         self.license_bytes = b"synthetic optional-license fixture\n"
         self.events: list[str] = []
         self.commands: list[tuple[str, ...]] = []

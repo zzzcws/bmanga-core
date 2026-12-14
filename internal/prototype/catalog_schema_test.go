@@ -3,8 +3,11 @@ package prototype
 import (
 	"net/http"
 	"net/http/httptest"
+	"os"
 	"path/filepath"
 	"testing"
+
+	"github.com/zzzcws/bmanga-core/internal/catalog"
 )
 
 func TestNewServerCreatesEmptyCatalogSchema(t *testing.T) {
@@ -108,16 +111,13 @@ func TestImageFolderPageRowsNormalizesPathSeparators(t *testing.T) {
 		}
 	}
 
-	rows, manifest, err := s.imageFolderPageRows(map[string]any{
+	rows, err := s.imageFolderPageRows(t.Context(), map[string]any{
 		"candidate_id":  "image-folder",
 		"library_key":   "library",
 		"relative_path": `Series\Folder`,
-	}, nil)
+	})
 	if err != nil {
 		t.Fatal(err)
-	}
-	if manifest != nil {
-		t.Fatalf("manifest = %#v, want nil", manifest)
 	}
 	if len(rows) != 2 {
 		t.Fatalf("page rows = %d, want 2: %#v", len(rows), rows)
@@ -127,5 +127,81 @@ func TestImageFolderPageRowsNormalizesPathSeparators(t *testing.T) {
 	}
 	if got := stringValue(rows[1]["relative_path"]); got != `Series\Folder\002.jpg` {
 		t.Fatalf("second relative path = %q", got)
+	}
+}
+
+func TestScannedImageFolderReaderManifest(t *testing.T) {
+	dir := t.TempDir()
+	root := filepath.Join(dir, "library")
+	folder := filepath.Join(root, "Vol. 01")
+	if err := os.MkdirAll(filepath.Join(folder, "Bonus"), 0755); err != nil {
+		t.Fatal(err)
+	}
+	for _, file := range []string{"01.png", "02.png", "Bonus/01.png"} {
+		if err := os.WriteFile(filepath.Join(folder, file), encodedTestPNG(t, 4, 6), 0644); err != nil {
+			t.Fatal(err)
+		}
+	}
+	cfg := catalog.Config{Database: filepath.Join(dir, "data", "library.sqlite"), Libraries: []catalog.LibraryConfig{{
+		Key: "demo", Name: "Example", Root: root, Mode: "mixed", CatalogKind: "standalone",
+	}}}
+	scan := func() {
+		t.Helper()
+		if _, err := catalog.Scan(t.Context(), cfg); err != nil {
+			t.Fatal(err)
+		}
+	}
+	scan()
+	s, err := NewServer(cfg.Database)
+	if err != nil {
+		t.Fatal(err)
+	}
+	defer s.Close()
+	var id string
+	if err := s.db.QueryRow(`SELECT candidate_id FROM work_browse WHERE relative_path = 'Vol. 01'`).Scan(&id); err != nil {
+		t.Fatal(err)
+	}
+	// Progress may arrive first. Neither endpoint can depend on the other populating a cache.
+	fresh := getJSON(t, s, "/api/progress?id="+id)
+	pages := getJSON(t, s, "/api/pages?id="+id)
+	for _, field := range []string{"page_manifest_id", "manifest_hash"} {
+		if stringValue(pages[field]) == "" || fresh[field] != pages[field] {
+			t.Fatalf("manifest mismatch for %s: %v vs %v", field, fresh, pages)
+		}
+	}
+	if intValue(pages["count"]) != 2 || fresh["count"] != pages["count"] {
+		t.Fatalf("nested folder leaked into its parent: %v", pages)
+	}
+	readPage := func() *httptest.ResponseRecorder {
+		t.Helper()
+		rec := httptest.NewRecorder()
+		s.Routes().ServeHTTP(rec, httptest.NewRequest(http.MethodGet, "/page?id="+id+"&index=1&manifest="+stringValue(pages["page_manifest_id"]), nil))
+		return rec
+	}
+	if rec := readPage(); rec.Code != http.StatusOK || rec.Body.Len() == 0 {
+		t.Fatalf("read page: %d, bytes: %d", rec.Code, rec.Body.Len())
+	}
+	saved := postJSON(t, s, "/api/progress", map[string]any{
+		"candidate_id": id, "index": 1, "count": 2,
+		"page_manifest_id": pages["page_manifest_id"], "manifest_hash": pages["manifest_hash"],
+	})
+	if saved["stored"] != true {
+		t.Fatalf("save: %v", saved)
+	}
+	scan()
+	progress := getJSON(t, s, "/api/progress?id="+id)["progress"].(map[string]any)
+	if intValue(progress["index"]) != 1 || progress["progress_status"] != "normal" || progress["manifest_hash"] != pages["manifest_hash"] {
+		t.Fatalf("lost position after rescan: %v", progress)
+	}
+	if err := os.Rename(filepath.Join(folder, "02.png"), filepath.Join(folder, "03.png")); err != nil {
+		t.Fatal(err)
+	}
+	scan()
+	updated := getJSON(t, s, "/api/progress?id="+id)
+	if updated["manifest_hash"] == pages["manifest_hash"] {
+		t.Fatal("same-length replacement did not invalidate the old manifest")
+	}
+	if rec := readPage(); rec.Code != http.StatusConflict {
+		t.Fatalf("stale page: %d, %s", rec.Code, rec.Body.String())
 	}
 }

@@ -24,15 +24,15 @@ REPO = Path(__file__).resolve().parents[1]
 LICENSES = REPO / "LICENSES"
 GO_VERSION = "1.27.5"
 NODE_VERSION = "24.19.0"
-GO_MOD_SHA256 = "f04917e80b8e82a9407c181e4ae99f4aac1f53c4bfc2fea74a7965d7bced88d5"
-GO_SUM_SHA256 = "6d9911f44208f341ed27d815879ad38587303e78fe0167053b6801e0c85a24cb"
-PACKAGE_JSON_SHA256 = "90dbaa6b9eef049e3f1bbf8d269cc56f950f3e4b58f71c43869950256999b016"
-PACKAGE_LOCK_SHA256 = "87c1c6cfd69ac35c20ddd5f56b830f0a49633bd11d864c9b49935b4c31e06b1b"
+GO_MOD_SHA256 = "e710e36ca2a6fc7bf45485e6c460e35d3dc69b12c26575a2a28c4f40f426d66f"
+GO_SUM_SHA256 = "5c741f10c6766ab7658de8254cdbe0bb295165dcb345c417906dd12b2d58b9ac"
+PACKAGE_JSON_SHA256 = "f33a1866e63fc4b77d5af889e6578ac8299edd4cdd8d75fe0e2ccf83bdc97376"
+PACKAGE_LOCK_SHA256 = "49c55881dcde3bc83033dadb72b2e9785e65b893b38b8c413871b5b67a6e4711"
 SQLITE_TECHNICAL_REVIEW = (
-    "LICENSES/reviews/sqlite-v1.58.0-linux-amd64-technical.json"
+    "LICENSES/reviews/sqlite-v1.64.0-linux-amd64-technical.json"
 )
 SQLITE_TECHNICAL_REVIEW_SHA256 = (
-    "cd68326507b67a44d14d2d5849a0018a42ecd83fec6c1d1b6c06f3bb641f4602"
+    "1c8a92b9155500ab9b478d9cc55d545e2a356ffea64cac4d1edc332161bc2a99"
 )
 REVIEWED_SQLITE_PACKAGES = {
     "modernc.org/sqlite",
@@ -62,7 +62,7 @@ GO_BUILD_IMAGE = (
 GO_MODULES: list[tuple[str, str, list[tuple[str, str]]]] = [
     (
         "github.com/dustin/go-humanize",
-        "v1.0.1",
+        "v1.1.0",
         [("LICENSE", "a973b4498c13eb74baa2a8e5c351426a6826f2fcdd909916dbe53ee2e755fd71")],
     ),
     (
@@ -77,22 +77,22 @@ GO_MODULES: list[tuple[str, str, list[tuple[str, str]]]] = [
     ),
     (
         "golang.org/x/image",
-        "v0.46.0",
+        "v0.49.0",
         [("LICENSE", GO_LICENSE_HASH), ("PATENTS", GO_PATENTS_HASH)],
     ),
     (
         "golang.org/x/sys",
-        "v0.48.0",
+        "v0.51.0",
         [("LICENSE", GO_LICENSE_HASH), ("PATENTS", GO_PATENTS_HASH)],
     ),
     (
         "golang.org/x/text",
-        "v0.42.0",
+        "v0.45.0",
         [("LICENSE", GO_LICENSE_HASH), ("PATENTS", GO_PATENTS_HASH)],
     ),
     (
         "modernc.org/libc",
-        "v1.75.6",
+        "v1.80.1",
         [
             ("LICENSE", "95ff867eb55a56935fa7492406cfa953fb7c13ca73f4c0a86ae05756b4605600"),
             (
@@ -120,7 +120,7 @@ GO_MODULES: list[tuple[str, str, list[tuple[str, str]]]] = [
     ),
     (
         "modernc.org/sqlite",
-        "v1.58.0",
+        "v1.64.0",
         [
             ("LICENSE", "c6fe05491a60ae13bcd223088d2705e36dede24e5587226231d2459ada5c4822"),
             (
@@ -135,13 +135,13 @@ GO_MODULES: list[tuple[str, str, list[tuple[str, str]]]] = [
 NPM_COMPONENTS: list[tuple[str, str, str, list[tuple[str, str]]]] = [
     (
         "react",
-        "19.3.0",
+        "19.3.1",
         "browser-runtime",
         [("LICENSE", "da6d3703ed11cbe42bd212c725957c98da23cbff1998c05fa4b3d976d1a58e93")],
     ),
     (
         "react-dom",
-        "19.3.0",
+        "19.3.1",
         "browser-runtime",
         [("LICENSE", "da6d3703ed11cbe42bd212c725957c98da23cbff1998c05fa4b3d976d1a58e93")],
     ),
@@ -153,7 +153,7 @@ NPM_COMPONENTS: list[tuple[str, str, str, list[tuple[str, str]]]] = [
     ),
     (
         "vite",
-        "8.3.3",
+        "8.3.4",
         "browser-injected-runtime",
         [("LICENSE.md", "a47172e44a86a7e2cd1c16282341f7726ec60caafe3a6166fe3e0602005b6fa6")],
     ),
@@ -328,10 +328,10 @@ def generate() -> None:
         raise RuntimeError("SQLite technical review evidence is not valid UTF-8 JSON") from exc
     expected_subject = {
         "module": "modernc.org/sqlite",
-        "fromVersion": "v1.57.0",
-        "toVersion": "v1.58.0",
+        "fromVersion": "v1.58.0",
+        "toVersion": "v1.64.0",
         "requiredTransitiveModule": "modernc.org/libc",
-        "requiredTransitiveVersion": "v1.75.6",
+        "requiredTransitiveVersion": "v1.80.1",
     }
     if technical_review.get("subject") != expected_subject:
         raise RuntimeError("SQLite technical review subject changed")
@@ -384,7 +384,7 @@ def generate() -> None:
     if run("go", "mod", "verify", env=verify_env) != "all modules verified":
         raise RuntimeError("Go module cache verification did not complete cleanly")
     read_checked(
-        module_dir(modcache, "modernc.org/sqlite", "v1.58.0")
+        module_dir(modcache, "modernc.org/sqlite", "v1.64.0")
         / "LICENSE-SQLITE_VEC",
         SQLITE_VEC_LICENSE_SHA256,
     )
@@ -395,8 +395,8 @@ def generate() -> None:
     if sha256(package_json_path.read_bytes()) != PACKAGE_JSON_SHA256:
         raise RuntimeError("package.json changed; update the reviewed artifact profile first")
     package_json = json.loads(package_json_path.read_text(encoding="utf-8"))
-    if (package_json.get("devDependencies") or {}).get("@types/node") != "24.13.4":
-        raise RuntimeError("generator requires @types/node 24.13.4 for the Node 24 profile")
+    if (package_json.get("devDependencies") or {}).get("@types/node") != "24.19.2":
+        raise RuntimeError("generator requires @types/node 24.19.2 for the Node 24 profile")
     if sha256(lock_path.read_bytes()) != PACKAGE_LOCK_SHA256:
         raise RuntimeError("package-lock changed; update the reviewed artifact profile first")
     lock = json.loads(lock_path.read_text(encoding="utf-8"))
@@ -404,7 +404,7 @@ def generate() -> None:
     if {
         ("@types/node", (lock_packages.get("node_modules/@types/node") or {}).get("version")),
         ("undici-types", (lock_packages.get("node_modules/undici-types") or {}).get("version")),
-    } != {("@types/node", "24.13.4"), ("undici-types", "7.18.2")}:
+    } != {("@types/node", "24.19.2"), ("undici-types", "7.24.6")}:
         raise RuntimeError("locked Node type packages differ from the reviewed Node 24 profile")
     node_modules = REPO / "web-v2" / "node_modules"
     if not node_modules.is_dir():
@@ -523,17 +523,17 @@ def generate() -> None:
                 "packageLock": "web-v2/package-lock.json",
                 "packageLockSha256": sha256(lock_path.read_bytes()),
                 "productionPackages": [
-                    {"name": "react", "version": "19.3.0"},
-                    {"name": "react-dom", "version": "19.3.0"},
+                    {"name": "react", "version": "19.3.1"},
+                    {"name": "react-dom", "version": "19.3.1"},
                     {"name": "scheduler", "version": "0.28.0"},
                 ],
                 "injectedBuildRuntime": [
-                    {"name": "vite", "version": "8.3.3"},
+                    {"name": "vite", "version": "8.3.4"},
                     {"name": "rolldown", "version": "1.2.19"},
                 ],
                 "typeOnlyPackages": [
-                    {"name": "@types/node", "version": "24.13.4"},
-                    {"name": "undici-types", "version": "7.18.2"},
+                    {"name": "@types/node", "version": "24.19.2"},
+                    {"name": "undici-types", "version": "7.24.6"},
                 ],
             },
             "container": {

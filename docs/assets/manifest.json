@@ -3,8 +3,8 @@
   "assets": [
     {
       "path": "docs/assets/home-desktop.png",
-      "size": 620906,
-      "sha256": "8ff50c33af0ed44f8ce0a1483ffbd39daa2f01c0054a4a280a15889240583ea9",
+      "size": 617413,
+      "sha256": "0fb03d6d9a387b8efbf289238588280cb81cab9a2f75148f96df36bf4596fd50",
       "dimensions": {
         "width": 1440,
         "height": 960
@@ -12,17 +12,26 @@
     },
     {
       "path": "docs/assets/library-desktop.png",
-      "size": 1074957,
-      "sha256": "7f7318f9573f9940d98a784bcbd4b68ca65b015f03a6044d5ad108f8252daccd",
+      "size": 670415,
+      "sha256": "9c0a7a89cd3962d4fe585744aaba1c6e9d3be49ffcfe4a681a2c22e44067f9c6",
       "dimensions": {
-        "width": 1600,
-        "height": 1000
+        "width": 1440,
+        "height": 920
       }
     },
     {
       "path": "docs/assets/library-mobile.png",
-      "size": 190340,
-      "sha256": "259c033b4e1fcdd5cd28cbd3e6984e38c23aedbed9898080123235a779dcfc2f",
+      "size": 275920,
+      "sha256": "b3d20f3ccae11f669b9fb73a933dd096a9748c1ba528ff5998761f3116d8ff13",
+      "dimensions": {
+        "width": 390,
+        "height": 844
+      }
+    },
+    {
+      "path": "docs/assets/reader-mobile.png",
+      "size": 252440,
+      "sha256": "504f4e721eeb56e341ec258cb858b669a2fee5dc60c1352cc801592dfc96be52",
       "dimensions": {
         "width": 390,
         "height": 844

@@ -11,11 +11,11 @@
       "goos": "linux",
       "goarch": "amd64",
       "cgoEnabled": false,
-      "goModSha256": "f04917e80b8e82a9407c181e4ae99f4aac1f53c4bfc2fea74a7965d7bced88d5",
-      "goSumSha256": "6d9911f44208f341ed27d815879ad38587303e78fe0167053b6801e0c85a24cb",
+      "goModSha256": "e710e36ca2a6fc7bf45485e6c460e35d3dc69b12c26575a2a28c4f40f426d66f",
+      "goSumSha256": "5c741f10c6766ab7658de8254cdbe0bb295165dcb345c417906dd12b2d58b9ac",
       "technicalReviewEvidence": {
-        "path": "LICENSES/reviews/sqlite-v1.58.0-linux-amd64-technical.json",
-        "sha256": "cd68326507b67a44d14d2d5849a0018a42ecd83fec6c1d1b6c06f3bb641f4602"
+        "path": "LICENSES/reviews/sqlite-v1.64.0-linux-amd64-technical.json",
+        "sha256": "1c8a92b9155500ab9b478d9cc55d545e2a356ffea64cac4d1edc332161bc2a99"
       },
       "binaryLinkage": [
         {
@@ -23,7 +23,7 @@
           "externalModules": [
             {
               "module": "github.com/dustin/go-humanize",
-              "version": "v1.0.1"
+              "version": "v1.1.0"
             },
             {
               "module": "github.com/google/uuid",
@@ -35,19 +35,19 @@
             },
             {
               "module": "golang.org/x/image",
-              "version": "v0.46.0"
+              "version": "v0.49.0"
             },
             {
               "module": "golang.org/x/sys",
-              "version": "v0.48.0"
+              "version": "v0.51.0"
             },
             {
               "module": "golang.org/x/text",
-              "version": "v0.42.0"
+              "version": "v0.45.0"
             },
             {
               "module": "modernc.org/libc",
-              "version": "v1.75.6"
+              "version": "v1.80.1"
             },
             {
               "module": "modernc.org/mathutil",
@@ -59,7 +59,7 @@
             },
             {
               "module": "modernc.org/sqlite",
-              "version": "v1.58.0"
+              "version": "v1.64.0"
             }
           ]
         },
@@ -68,7 +68,7 @@
           "externalModules": [
             {
               "module": "github.com/dustin/go-humanize",
-              "version": "v1.0.1"
+              "version": "v1.1.0"
             },
             {
               "module": "github.com/google/uuid",
@@ -80,19 +80,19 @@
             },
             {
               "module": "golang.org/x/image",
-              "version": "v0.46.0"
+              "version": "v0.49.0"
             },
             {
               "module": "golang.org/x/sys",
-              "version": "v0.48.0"
+              "version": "v0.51.0"
             },
             {
               "module": "golang.org/x/text",
-              "version": "v0.42.0"
+              "version": "v0.45.0"
             },
             {
               "module": "modernc.org/libc",
-              "version": "v1.75.6"
+              "version": "v1.80.1"
             },
             {
               "module": "modernc.org/mathutil",
@@ -104,7 +104,7 @@
             },
             {
               "module": "modernc.org/sqlite",
-              "version": "v1.58.0"
+              "version": "v1.64.0"
             }
           ]
         }
@@ -113,17 +113,17 @@
     "web": {
       "nodeVersion": "24.19.0",
       "packageJson": "web-v2/package.json",
-      "packageJsonSha256": "90dbaa6b9eef049e3f1bbf8d269cc56f950f3e4b58f71c43869950256999b016",
+      "packageJsonSha256": "f33a1866e63fc4b77d5af889e6578ac8299edd4cdd8d75fe0e2ccf83bdc97376",
       "packageLock": "web-v2/package-lock.json",
-      "packageLockSha256": "87c1c6cfd69ac35c20ddd5f56b830f0a49633bd11d864c9b49935b4c31e06b1b",
+      "packageLockSha256": "49c55881dcde3bc83033dadb72b2e9785e65b893b38b8c413871b5b67a6e4711",
       "productionPackages": [
         {
           "name": "react",
-          "version": "19.3.0"
+          "version": "19.3.1"
         },
         {
           "name": "react-dom",
-          "version": "19.3.0"
+          "version": "19.3.1"
         },
         {
           "name": "scheduler",
@@ -133,7 +133,7 @@
       "injectedBuildRuntime": [
         {
           "name": "vite",
-          "version": "8.3.3"
+          "version": "8.3.4"
         },
         {
           "name": "rolldown",
@@ -143,11 +143,11 @@
       "typeOnlyPackages": [
         {
           "name": "@types/node",
-          "version": "24.13.4"
+          "version": "24.19.2"
         },
         {
           "name": "undici-types",
-          "version": "7.18.2"
+          "version": "7.24.6"
         }
       ]
     },
@@ -170,9 +170,9 @@
   },
   "components": [
     {
-      "id": "go-module:github.com/dustin/go-humanize@v1.0.1",
+      "id": "go-module:github.com/dustin/go-humanize@v1.1.0",
       "name": "github.com/dustin/go-humanize",
-      "version": "v1.0.1",
+      "version": "v1.1.0",
       "artifactRoles": [
         "bmanga-go",
         "bmanga-scan"
@@ -180,19 +180,19 @@
       "reviewStatus": "human-reviewed",
       "files": [
         {
-          "path": "LICENSES/go/github.com/dustin/go-humanize@v1.0.1/LICENSE",
+          "path": "LICENSES/go/github.com/dustin/go-humanize@v1.1.0/LICENSE",
           "bytes": 1136,
           "sha256": "a973b4498c13eb74baa2a8e5c351426a6826f2fcdd909916dbe53ee2e755fd71",
           "source": {
             "kind": "go-module-cache",
-            "locator": "github.com/dustin/go-humanize@v1.0.1/LICENSE",
+            "locator": "github.com/dustin/go-humanize@v1.1.0/LICENSE",
             "moduleZipAuthenticatedBy": "go.sum"
           }
         }
       ],
       "reviewEvidence": {
         "decisionFile": "LICENSES/reviews/linux-amd64.json",
-        "sha256": "e4f1ffd716e52c0b0a3bc579c059553d748abfa0148520fad9eff5b223155789"
+        "sha256": "0da661111ed316058751547991feac2c6f976bf090391f82c3ffbcfad052ac9e"
       }
     },
     {
@@ -218,7 +218,7 @@
       ],
       "reviewEvidence": {
         "decisionFile": "LICENSES/reviews/linux-amd64.json",
-        "sha256": "e4f1ffd716e52c0b0a3bc579c059553d748abfa0148520fad9eff5b223155789"
+        "sha256": "0da661111ed316058751547991feac2c6f976bf090391f82c3ffbcfad052ac9e"
       }
     },
     {
@@ -244,13 +244,13 @@
       ],
       "reviewEvidence": {
         "decisionFile": "LICENSES/reviews/linux-amd64.json",
-        "sha256": "e4f1ffd716e52c0b0a3bc579c059553d748abfa0148520fad9eff5b223155789"
+        "sha256": "0da661111ed316058751547991feac2c6f976bf090391f82c3ffbcfad052ac9e"
       }
     },
     {
-      "id": "go-module:golang.org/x/image@v0.46.0",
+      "id": "go-module:golang.org/x/image@v0.49.0",
       "name": "golang.org/x/image",
-      "version": "v0.46.0",
+      "version": "v0.49.0",
       "artifactRoles": [
         "bmanga-go",
         "bmanga-scan"
@@ -258,35 +258,35 @@
       "reviewStatus": "human-reviewed",
       "files": [
         {
-          "path": "LICENSES/go/golang.org/x/image@v0.46.0/LICENSE",
+          "path": "LICENSES/go/golang.org/x/image@v0.49.0/LICENSE",
           "bytes": 1453,
           "sha256": "911f8f5782931320f5b8d1160a76365b83aea6447ee6c04fa6d5591467db9dad",
           "source": {
             "kind": "go-module-cache",
-            "locator": "golang.org/x/image@v0.46.0/LICENSE",
+            "locator": "golang.org/x/image@v0.49.0/LICENSE",
             "moduleZipAuthenticatedBy": "go.sum"
           }
         },
         {
-          "path": "LICENSES/go/golang.org/x/image@v0.46.0/PATENTS",
+          "path": "LICENSES/go/golang.org/x/image@v0.49.0/PATENTS",
           "bytes": 1303,
           "sha256": "96f408bfae65bf137fc2525d3ecb030271c50c1e90799f87abf8846d8dd505cc",
           "source": {
             "kind": "go-module-cache",
-            "locator": "golang.org/x/image@v0.46.0/PATENTS",
+            "locator": "golang.org/x/image@v0.49.0/PATENTS",
             "moduleZipAuthenticatedBy": "go.sum"
           }
         }
       ],
       "reviewEvidence": {
         "decisionFile": "LICENSES/reviews/linux-amd64.json",
-        "sha256": "e4f1ffd716e52c0b0a3bc579c059553d748abfa0148520fad9eff5b223155789"
+        "sha256": "0da661111ed316058751547991feac2c6f976bf090391f82c3ffbcfad052ac9e"
       }
     },
     {
-      "id": "go-module:golang.org/x/sys@v0.48.0",
+      "id": "go-module:golang.org/x/sys@v0.51.0",
       "name": "golang.org/x/sys",
-      "version": "v0.48.0",
+      "version": "v0.51.0",
       "artifactRoles": [
         "bmanga-go",
         "bmanga-scan"
@@ -294,35 +294,35 @@
       "reviewStatus": "human-reviewed",
       "files": [
         {
-          "path": "LICENSES/go/golang.org/x/sys@v0.48.0/LICENSE",
+          "path": "LICENSES/go/golang.org/x/sys@v0.51.0/LICENSE",
           "bytes": 1453,
           "sha256": "911f8f5782931320f5b8d1160a76365b83aea6447ee6c04fa6d5591467db9dad",
           "source": {
             "kind": "go-module-cache",
-            "locator": "golang.org/x/sys@v0.48.0/LICENSE",
+            "locator": "golang.org/x/sys@v0.51.0/LICENSE",
             "moduleZipAuthenticatedBy": "go.sum"
           }
         },
         {
-          "path": "LICENSES/go/golang.org/x/sys@v0.48.0/PATENTS",
+          "path": "LICENSES/go/golang.org/x/sys@v0.51.0/PATENTS",
           "bytes": 1303,
           "sha256": "96f408bfae65bf137fc2525d3ecb030271c50c1e90799f87abf8846d8dd505cc",
           "source": {
             "kind": "go-module-cache",
-            "locator": "golang.org/x/sys@v0.48.0/PATENTS",
+            "locator": "golang.org/x/sys@v0.51.0/PATENTS",
             "moduleZipAuthenticatedBy": "go.sum"
           }
         }
       ],
       "reviewEvidence": {
         "decisionFile": "LICENSES/reviews/linux-amd64.json",
-        "sha256": "e4f1ffd716e52c0b0a3bc579c059553d748abfa0148520fad9eff5b223155789"
+        "sha256": "0da661111ed316058751547991feac2c6f976bf090391f82c3ffbcfad052ac9e"
       }
     },
     {
-      "id": "go-module:golang.org/x/text@v0.42.0",
+      "id": "go-module:golang.org/x/text@v0.45.0",
       "name": "golang.org/x/text",
-      "version": "v0.42.0",
+      "version": "v0.45.0",
       "artifactRoles": [
         "bmanga-go",
         "bmanga-scan"
@@ -330,35 +330,35 @@
       "reviewStatus": "human-reviewed",
       "files": [
         {
-          "path": "LICENSES/go/golang.org/x/text@v0.42.0/LICENSE",
+          "path": "LICENSES/go/golang.org/x/text@v0.45.0/LICENSE",
           "bytes": 1453,
           "sha256": "911f8f5782931320f5b8d1160a76365b83aea6447ee6c04fa6d5591467db9dad",
           "source": {
             "kind": "go-module-cache",
-            "locator": "golang.org/x/text@v0.42.0/LICENSE",
+            "locator": "golang.org/x/text@v0.45.0/LICENSE",
             "moduleZipAuthenticatedBy": "go.sum"
           }
         },
         {
-          "path": "LICENSES/go/golang.org/x/text@v0.42.0/PATENTS",
+          "path": "LICENSES/go/golang.org/x/text@v0.45.0/PATENTS",
           "bytes": 1303,
           "sha256": "96f408bfae65bf137fc2525d3ecb030271c50c1e90799f87abf8846d8dd505cc",
           "source": {
             "kind": "go-module-cache",
-            "locator": "golang.org/x/text@v0.42.0/PATENTS",
+            "locator": "golang.org/x/text@v0.45.0/PATENTS",
             "moduleZipAuthenticatedBy": "go.sum"
           }
         }
       ],
       "reviewEvidence": {
         "decisionFile": "LICENSES/reviews/linux-amd64.json",
-        "sha256": "e4f1ffd716e52c0b0a3bc579c059553d748abfa0148520fad9eff5b223155789"
+        "sha256": "0da661111ed316058751547991feac2c6f976bf090391f82c3ffbcfad052ac9e"
       }
     },
     {
-      "id": "go-module:modernc.org/libc@v1.75.6",
+      "id": "go-module:modernc.org/libc@v1.80.1",
       "name": "modernc.org/libc",
-      "version": "v1.75.6",
+      "version": "v1.80.1",
       "artifactRoles": [
         "bmanga-go",
         "bmanga-scan"
@@ -366,29 +366,29 @@
       "reviewStatus": "human-reviewed",
       "files": [
         {
-          "path": "LICENSES/go/modernc.org/libc@v1.75.6/LICENSE",
+          "path": "LICENSES/go/modernc.org/libc@v1.80.1/LICENSE",
           "bytes": 1482,
           "sha256": "95ff867eb55a56935fa7492406cfa953fb7c13ca73f4c0a86ae05756b4605600",
           "source": {
             "kind": "go-module-cache",
-            "locator": "modernc.org/libc@v1.75.6/LICENSE",
+            "locator": "modernc.org/libc@v1.80.1/LICENSE",
             "moduleZipAuthenticatedBy": "go.sum"
           }
         },
         {
-          "path": "LICENSES/go/modernc.org/libc@v1.75.6/LICENSE-3RD-PARTY.md",
+          "path": "LICENSES/go/modernc.org/libc@v1.80.1/LICENSE-3RD-PARTY.md",
           "bytes": 10505,
           "sha256": "f597097efe3d97021f89170746bd3a0fb9a8b6fb26b82043ed68a4e0283bee6c",
           "source": {
             "kind": "go-module-cache",
-            "locator": "modernc.org/libc@v1.75.6/LICENSE-3RD-PARTY.md",
+            "locator": "modernc.org/libc@v1.80.1/LICENSE-3RD-PARTY.md",
             "moduleZipAuthenticatedBy": "go.sum"
           }
         }
       ],
       "reviewEvidence": {
         "decisionFile": "LICENSES/reviews/linux-amd64.json",
-        "sha256": "e4f1ffd716e52c0b0a3bc579c059553d748abfa0148520fad9eff5b223155789"
+        "sha256": "0da661111ed316058751547991feac2c6f976bf090391f82c3ffbcfad052ac9e"
       }
     },
     {
@@ -414,7 +414,7 @@
       ],
       "reviewEvidence": {
         "decisionFile": "LICENSES/reviews/linux-amd64.json",
-        "sha256": "e4f1ffd716e52c0b0a3bc579c059553d748abfa0148520fad9eff5b223155789"
+        "sha256": "0da661111ed316058751547991feac2c6f976bf090391f82c3ffbcfad052ac9e"
       }
     },
     {
@@ -460,13 +460,13 @@
       ],
       "reviewEvidence": {
         "decisionFile": "LICENSES/reviews/linux-amd64.json",
-        "sha256": "e4f1ffd716e52c0b0a3bc579c059553d748abfa0148520fad9eff5b223155789"
+        "sha256": "0da661111ed316058751547991feac2c6f976bf090391f82c3ffbcfad052ac9e"
       }
     },
     {
-      "id": "go-module:modernc.org/sqlite@v1.58.0",
+      "id": "go-module:modernc.org/sqlite@v1.64.0",
       "name": "modernc.org/sqlite",
-      "version": "v1.58.0",
+      "version": "v1.64.0",
       "artifactRoles": [
         "bmanga-go",
         "bmanga-scan"
@@ -474,29 +474,29 @@
       "reviewStatus": "human-reviewed",
       "files": [
         {
-          "path": "LICENSES/go/modernc.org/sqlite@v1.58.0/LICENSE",
+          "path": "LICENSES/go/modernc.org/sqlite@v1.64.0/LICENSE",
           "bytes": 1489,
           "sha256": "c6fe05491a60ae13bcd223088d2705e36dede24e5587226231d2459ada5c4822",
           "source": {
             "kind": "go-module-cache",
-            "locator": "modernc.org/sqlite@v1.58.0/LICENSE",
+            "locator": "modernc.org/sqlite@v1.64.0/LICENSE",
             "moduleZipAuthenticatedBy": "go.sum"
           }
         },
         {
-          "path": "LICENSES/go/modernc.org/sqlite@v1.58.0/LICENSE-SQLITE",
+          "path": "LICENSES/go/modernc.org/sqlite@v1.64.0/LICENSE-SQLITE",
           "bytes": 1506,
           "sha256": "8438c9c89b849131ead81d5435cb97fcf052df5b0b286dda8a2d4c29e6cb3fd0",
           "source": {
             "kind": "go-module-cache",
-            "locator": "modernc.org/sqlite@v1.58.0/LICENSE-SQLITE",
+            "locator": "modernc.org/sqlite@v1.64.0/LICENSE-SQLITE",
             "moduleZipAuthenticatedBy": "go.sum"
           }
         }
       ],
       "reviewEvidence": {
         "decisionFile": "LICENSES/reviews/linux-amd64.json",
-        "sha256": "e4f1ffd716e52c0b0a3bc579c059553d748abfa0148520fad9eff5b223155789"
+        "sha256": "0da661111ed316058751547991feac2c6f976bf090391f82c3ffbcfad052ac9e"
       }
     },
     {
@@ -532,59 +532,59 @@
       ],
       "reviewEvidence": {
         "decisionFile": "LICENSES/reviews/linux-amd64.json",
-        "sha256": "e4f1ffd716e52c0b0a3bc579c059553d748abfa0148520fad9eff5b223155789"
+        "sha256": "0da661111ed316058751547991feac2c6f976bf090391f82c3ffbcfad052ac9e"
       }
     },
     {
-      "id": "npm:react-dom@19.3.0",
+      "id": "npm:react-dom@19.3.1",
       "name": "react-dom",
-      "version": "19.3.0",
+      "version": "19.3.1",
       "artifactRoles": [
         "browser-runtime"
       ],
       "reviewStatus": "human-reviewed",
       "files": [
         {
-          "path": "LICENSES/npm/react-dom@19.3.0/LICENSE",
+          "path": "LICENSES/npm/react-dom@19.3.1/LICENSE",
           "bytes": 1088,
           "sha256": "da6d3703ed11cbe42bd212c725957c98da23cbff1998c05fa4b3d976d1a58e93",
           "source": {
             "kind": "npm-ci-install",
             "locator": "node_modules/react-dom/LICENSE",
-            "lockIntegrity": "sha512-JDk8dgif51OjFoDE70+OT9ICyYr+69HlmihNwp1+Nsfbna3t5sIiCa9ZJktDmQ4/1b/rn26hIAR2uYXDMr5r0Q==",
-            "lockResolved": "https://registry.npmjs.org/react-dom/-/react-dom-19.3.0.tgz"
+            "lockIntegrity": "sha512-Y0bARz53lhEC1NMCASs0/j+faB/zqt3R8hpvg1e8+61ZVJ4UL0UdC4cBbXfZMcIuhrfgeILTLe+ZeBCavQPtKQ==",
+            "lockResolved": "https://registry.npmjs.org/react-dom/-/react-dom-19.3.1.tgz"
           }
         }
       ],
       "reviewEvidence": {
         "decisionFile": "LICENSES/reviews/linux-amd64.json",
-        "sha256": "e4f1ffd716e52c0b0a3bc579c059553d748abfa0148520fad9eff5b223155789"
+        "sha256": "0da661111ed316058751547991feac2c6f976bf090391f82c3ffbcfad052ac9e"
       }
     },
     {
-      "id": "npm:react@19.3.0",
+      "id": "npm:react@19.3.1",
       "name": "react",
-      "version": "19.3.0",
+      "version": "19.3.1",
       "artifactRoles": [
         "browser-runtime"
       ],
       "reviewStatus": "human-reviewed",
       "files": [
         {
-          "path": "LICENSES/npm/react@19.3.0/LICENSE",
+          "path": "LICENSES/npm/react@19.3.1/LICENSE",
           "bytes": 1088,
           "sha256": "da6d3703ed11cbe42bd212c725957c98da23cbff1998c05fa4b3d976d1a58e93",
           "source": {
             "kind": "npm-ci-install",
             "locator": "node_modules/react/LICENSE",
-            "lockIntegrity": "sha512-E8LUcbtBWt20bbl2YoHfx4ZDBdxVTfOKtCZn9cDSJ4l6/nuoApcpIBcj47t2wZoVX8g2ZHuMHbiShgCR1T5Sog==",
-            "lockResolved": "https://registry.npmjs.org/react/-/react-19.3.0.tgz"
+            "lockIntegrity": "sha512-QNhWdt7nrgVWWQG58QuGsAR3jv3Hbe4mb4vz7w2csnHavciZJgda1CPNaldF6eVxv90ud3jUXpKlHL69gO38yw==",
+            "lockResolved": "https://registry.npmjs.org/react/-/react-19.3.1.tgz"
           }
         }
       ],
       "reviewEvidence": {
         "decisionFile": "LICENSES/reviews/linux-amd64.json",
-        "sha256": "e4f1ffd716e52c0b0a3bc579c059553d748abfa0148520fad9eff5b223155789"
+        "sha256": "0da661111ed316058751547991feac2c6f976bf090391f82c3ffbcfad052ac9e"
       }
     },
     {
@@ -621,7 +621,7 @@
       ],
       "reviewEvidence": {
         "decisionFile": "LICENSES/reviews/linux-amd64.json",
-        "sha256": "e4f1ffd716e52c0b0a3bc579c059553d748abfa0148520fad9eff5b223155789"
+        "sha256": "0da661111ed316058751547991feac2c6f976bf090391f82c3ffbcfad052ac9e"
       }
     },
     {
@@ -647,33 +647,33 @@
       ],
       "reviewEvidence": {
         "decisionFile": "LICENSES/reviews/linux-amd64.json",
-        "sha256": "e4f1ffd716e52c0b0a3bc579c059553d748abfa0148520fad9eff5b223155789"
+        "sha256": "0da661111ed316058751547991feac2c6f976bf090391f82c3ffbcfad052ac9e"
       }
     },
     {
-      "id": "npm:vite@8.3.3",
+      "id": "npm:vite@8.3.4",
       "name": "vite",
-      "version": "8.3.3",
+      "version": "8.3.4",
       "artifactRoles": [
         "browser-injected-runtime"
       ],
       "reviewStatus": "human-reviewed",
       "files": [
         {
-          "path": "LICENSES/npm/vite@8.3.3/LICENSE.md",
+          "path": "LICENSES/npm/vite@8.3.4/LICENSE.md",
           "bytes": 108786,
           "sha256": "a47172e44a86a7e2cd1c16282341f7726ec60caafe3a6166fe3e0602005b6fa6",
           "source": {
             "kind": "npm-ci-install",
             "locator": "node_modules/vite/LICENSE.md",
-            "lockIntegrity": "sha512-cTAldKPImjg6c+gk48U19POPn3GCBzZwpdsN8ZMEEcbpes+6/wvfqUd0C2y3qYY4wsj8PwgFwrZ/1jBPVttMSg==",
-            "lockResolved": "https://registry.npmjs.org/vite/-/vite-8.3.3.tgz"
+            "lockIntegrity": "sha512-IftLE8phJhdNRIGNEV4JCCvfNScoZQVfcXaN8TQropWGJtOHcu+iAB9pHcuGvmEb/kddw0LBe/jS8ztdC6xdiQ==",
+            "lockResolved": "https://registry.npmjs.org/vite/-/vite-8.3.4.tgz"
           }
         }
       ],
       "reviewEvidence": {
         "decisionFile": "LICENSES/reviews/linux-amd64.json",
-        "sha256": "e4f1ffd716e52c0b0a3bc579c059553d748abfa0148520fad9eff5b223155789"
+        "sha256": "0da661111ed316058751547991feac2c6f976bf090391f82c3ffbcfad052ac9e"
       }
     }
   ]

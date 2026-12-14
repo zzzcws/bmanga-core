@@ -33,15 +33,15 @@ GO_BUILD_IMAGE = (
 )
 GO_VERSION = "1.27.5"
 NODE_VERSION = "24.19.0"
-GO_MOD_SHA256 = "f04917e80b8e82a9407c181e4ae99f4aac1f53c4bfc2fea74a7965d7bced88d5"
-GO_SUM_SHA256 = "6d9911f44208f341ed27d815879ad38587303e78fe0167053b6801e0c85a24cb"
-PACKAGE_JSON_SHA256 = "90dbaa6b9eef049e3f1bbf8d269cc56f950f3e4b58f71c43869950256999b016"
-PACKAGE_LOCK_SHA256 = "87c1c6cfd69ac35c20ddd5f56b830f0a49633bd11d864c9b49935b4c31e06b1b"
+GO_MOD_SHA256 = "e710e36ca2a6fc7bf45485e6c460e35d3dc69b12c26575a2a28c4f40f426d66f"
+GO_SUM_SHA256 = "5c741f10c6766ab7658de8254cdbe0bb295165dcb345c417906dd12b2d58b9ac"
+PACKAGE_JSON_SHA256 = "f33a1866e63fc4b77d5af889e6578ac8299edd4cdd8d75fe0e2ccf83bdc97376"
+PACKAGE_LOCK_SHA256 = "49c55881dcde3bc83033dadb72b2e9785e65b893b38b8c413871b5b67a6e4711"
 SQLITE_TECHNICAL_REVIEW = (
-    "LICENSES/reviews/sqlite-v1.58.0-linux-amd64-technical.json"
+    "LICENSES/reviews/sqlite-v1.64.0-linux-amd64-technical.json"
 )
 SQLITE_TECHNICAL_REVIEW_SHA256 = (
-    "cd68326507b67a44d14d2d5849a0018a42ecd83fec6c1d1b6c06f3bb641f4602"
+    "1c8a92b9155500ab9b478d9cc55d545e2a356ffea64cac4d1edc332161bc2a99"
 )
 REVIEWED_SQLITE_PACKAGES = {
     "modernc.org/sqlite",
@@ -75,7 +75,7 @@ REVIEW_PLACEHOLDERS = {
 # allowlist independent from the manifest prevents a rewritten manifest from
 # approving a removed or substituted notice by itself.
 GO_MODULE_FILES: dict[tuple[str, str], dict[str, str]] = {
-    ("github.com/dustin/go-humanize", "v1.0.1"): {
+    ("github.com/dustin/go-humanize", "v1.1.0"): {
         "LICENSE": "a973b4498c13eb74baa2a8e5c351426a6826f2fcdd909916dbe53ee2e755fd71",
     },
     ("github.com/google/uuid", "v1.6.0"): {
@@ -84,19 +84,19 @@ GO_MODULE_FILES: dict[tuple[str, str], dict[str, str]] = {
     ("github.com/remyoudompheng/bigfft", "v0.0.0-20230129092748-24d4a6f8daec"): {
         "LICENSE": "dd26a7abddd02e2d0aba97805b31f248ef7835d9e10da289b22e3b8ab78b324d",
     },
-    ("golang.org/x/image", "v0.46.0"): {
+    ("golang.org/x/image", "v0.49.0"): {
         "LICENSE": "911f8f5782931320f5b8d1160a76365b83aea6447ee6c04fa6d5591467db9dad",
         "PATENTS": "96f408bfae65bf137fc2525d3ecb030271c50c1e90799f87abf8846d8dd505cc",
     },
-    ("golang.org/x/sys", "v0.48.0"): {
+    ("golang.org/x/sys", "v0.51.0"): {
         "LICENSE": "911f8f5782931320f5b8d1160a76365b83aea6447ee6c04fa6d5591467db9dad",
         "PATENTS": "96f408bfae65bf137fc2525d3ecb030271c50c1e90799f87abf8846d8dd505cc",
     },
-    ("golang.org/x/text", "v0.42.0"): {
+    ("golang.org/x/text", "v0.45.0"): {
         "LICENSE": "911f8f5782931320f5b8d1160a76365b83aea6447ee6c04fa6d5591467db9dad",
         "PATENTS": "96f408bfae65bf137fc2525d3ecb030271c50c1e90799f87abf8846d8dd505cc",
     },
-    ("modernc.org/libc", "v1.75.6"): {
+    ("modernc.org/libc", "v1.80.1"): {
         "LICENSE": "95ff867eb55a56935fa7492406cfa953fb7c13ca73f4c0a86ae05756b4605600",
         "LICENSE-3RD-PARTY.md": "f597097efe3d97021f89170746bd3a0fb9a8b6fb26b82043ed68a4e0283bee6c",
     },
@@ -108,7 +108,7 @@ GO_MODULE_FILES: dict[tuple[str, str], dict[str, str]] = {
         "LICENSE-GO": "2d36597f7117c38b006835ae7f537487207d8ec407aa9d9980794b2030cbc067",
         "LICENSE-MMAP-GO": "c2eba69f20d05414538c3a5df7694dde392e065ff70882e1625e90f5d6659fff",
     },
-    ("modernc.org/sqlite", "v1.58.0"): {
+    ("modernc.org/sqlite", "v1.64.0"): {
         "LICENSE": "c6fe05491a60ae13bcd223088d2705e36dede24e5587226231d2459ada5c4822",
         "LICENSE-SQLITE": "8438c9c89b849131ead81d5435cb97fcf052df5b0b286dda8a2d4c29e6cb3fd0",
     },
@@ -118,11 +118,11 @@ GO_TOOLCHAIN_FILES = {
     "PATENTS": "96f408bfae65bf137fc2525d3ecb030271c50c1e90799f87abf8846d8dd505cc",
 }
 NPM_COMPONENTS: dict[tuple[str, str], tuple[str, dict[str, str]]] = {
-    ("react", "19.3.0"): (
+    ("react", "19.3.1"): (
         "browser-runtime",
         {"LICENSE": "da6d3703ed11cbe42bd212c725957c98da23cbff1998c05fa4b3d976d1a58e93"},
     ),
-    ("react-dom", "19.3.0"): (
+    ("react-dom", "19.3.1"): (
         "browser-runtime",
         {"LICENSE": "da6d3703ed11cbe42bd212c725957c98da23cbff1998c05fa4b3d976d1a58e93"},
     ),
@@ -130,7 +130,7 @@ NPM_COMPONENTS: dict[tuple[str, str], tuple[str, dict[str, str]]] = {
         "browser-runtime",
         {"LICENSE": "da6d3703ed11cbe42bd212c725957c98da23cbff1998c05fa4b3d976d1a58e93"},
     ),
-    ("vite", "8.3.3"): (
+    ("vite", "8.3.4"): (
         "browser-injected-runtime",
         {"LICENSE.md": "a47172e44a86a7e2cd1c16282341f7726ec60caafe3a6166fe3e0602005b6fa6"},
     ),
@@ -143,8 +143,8 @@ NPM_COMPONENTS: dict[tuple[str, str], tuple[str, dict[str, str]]] = {
     ),
 }
 TYPE_ONLY_NPM_PACKAGES = {
-    ("@types/node", "24.13.4"),
-    ("undici-types", "7.18.2"),
+    ("@types/node", "24.19.2"),
+    ("undici-types", "7.24.6"),
 }
 
 
@@ -248,10 +248,10 @@ def verify_sqlite_technical_review(go_profile: dict[str, Any]) -> Path:
     validate_reviewed_at(review["reviewedAt"])
     if review["subject"] != {
         "module": "modernc.org/sqlite",
-        "fromVersion": "v1.57.0",
-        "toVersion": "v1.58.0",
+        "fromVersion": "v1.58.0",
+        "toVersion": "v1.64.0",
         "requiredTransitiveModule": "modernc.org/libc",
-        "requiredTransitiveVersion": "v1.75.6",
+        "requiredTransitiveVersion": "v1.80.1",
     }:
         raise VerificationError("SQLite technical-review subject changed")
     if review["artifactProfile"] != {
@@ -272,9 +272,9 @@ def verify_sqlite_technical_review(go_profile: dict[str, Any]) -> Path:
     expected_module_checksums = [
         {
             "module": "modernc.org/libc",
-            "version": "v1.75.6",
-            "sum": "h1:yKk8qo+Di4gkmvRboK8ocCqH22FiUCR6jRy2OwtCRus=",
-            "goModSum": "h1:bO5o2ztHxBb2rjz0PgdHN0sSMw57CgxGFLZ3Qd/QpVQ=",
+            "version": "v1.80.1",
+            "sum": "h1:ejn7HtTV3GknNKbklqWQ1nvUrfX8mTxs1D+xp/JQwy4=",
+            "goModSum": "h1:pvo25Rs3OJEbDqhUV9jdEGevxeLJrJeDmNid/AcQV1g=",
         },
         {
             "module": "modernc.org/memory",
@@ -284,9 +284,9 @@ def verify_sqlite_technical_review(go_profile: dict[str, Any]) -> Path:
         },
         {
             "module": "modernc.org/sqlite",
-            "version": "v1.58.0",
-            "sum": "h1:38u40/bwkfM7f0Myhosl+SEMltSDxnGdQf8o6Kjmys0=",
-            "goModSum": "h1:rsD2CckafgObKC4DhBlGBf+RiHxkc3hINGt1Xw32tVY=",
+            "version": "v1.64.0",
+            "sum": "h1:xCoLcRc2g33gLkmaRrcsJLitr4TRMQGGb3H4HYs3mbM=",
+            "goModSum": "h1:Jzjh1mt4s0HuQ0KvtB1LIuHiGRmU2D5pgj8dUhW7/SE=",
         },
     ]
     if integrity != {
@@ -505,12 +505,12 @@ def expected_artifact_sets(manifest: dict[str, Any]) -> None:
             for item in web_profile["typeOnlyPackages"]
         }
         if production != {
-            ("react", "19.3.0"),
-            ("react-dom", "19.3.0"),
+            ("react", "19.3.1"),
+            ("react-dom", "19.3.1"),
             ("scheduler", "0.28.0"),
         } or len(web_profile["productionPackages"]) != 3:
             raise VerificationError("manifest production npm set differs from the reviewed bundle")
-        if injected != {("vite", "8.3.3"), ("rolldown", "1.2.19")} or len(
+        if injected != {("vite", "8.3.4"), ("rolldown", "1.2.19")} or len(
             web_profile["injectedBuildRuntime"]
         ) != 2:
             raise VerificationError("manifest injected npm runtime set differs from the reviewed bundle")
@@ -715,8 +715,8 @@ def verify_integrity(manifest: dict[str, Any]) -> None:
         package_json = json.loads((REPO / package_json_value).read_text(encoding="utf-8"))
     except (OSError, json.JSONDecodeError) as exc:
         raise VerificationError(f"cannot read package.json: {exc}") from exc
-    if (package_json.get("devDependencies") or {}).get("@types/node") != "24.13.4":
-        raise VerificationError("package.json must align @types/node to Node 24.13.4")
+    if (package_json.get("devDependencies") or {}).get("@types/node") != "24.19.2":
+        raise VerificationError("package.json must align @types/node to Node 24.19.2")
     lock_value = web_profile.get("packageLock")
     if lock_value != "web-v2/package-lock.json":
         raise VerificationError("unexpected package-lock path in manifest")
@@ -733,11 +733,11 @@ def verify_integrity(manifest: dict[str, Any]) -> None:
     }
     if type_entries != TYPE_ONLY_NPM_PACKAGES:
         raise VerificationError("package-lock Node type packages differ from the reviewed build profile")
-    if (lock_packages.get("") or {}).get("devDependencies", {}).get("@types/node") != "24.13.4":
-        raise VerificationError("package-lock root must pin @types/node 24.13.4")
+    if (lock_packages.get("") or {}).get("devDependencies", {}).get("@types/node") != "24.19.2":
+        raise VerificationError("package-lock root must pin @types/node 24.19.2")
     if (lock_packages.get("node_modules/@types/node") or {}).get("dependencies", {}).get(
         "undici-types"
-    ) != "~7.18.0":
+    ) != ">=7.24.0 <7.24.7":
         raise VerificationError("@types/node must retain the reviewed undici-types dependency range")
 
     container = profile.get("container", {})
@@ -940,7 +940,7 @@ def verify_go_linkage(manifest: dict[str, Any]) -> None:
     sqlite_vec_license = (
         modcache
         / "modernc.org"
-        / "sqlite@v1.58.0"
+        / "sqlite@v1.64.0"
         / "LICENSE-SQLITE_VEC"
     )
     if not sqlite_vec_license.is_file():

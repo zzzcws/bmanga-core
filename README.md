@@ -7,7 +7,7 @@ self-hosted web library with a searchable shelf, reader, and reading progress.
 The supplied Compose profile mounts the source library read-only.**
 
 [5-minute GHCR trial](#5-minute-ghcr-trial) ·
-[Report a bug][bug-report] · [Ask a question][discussions]
+[Report a bug][bug-report] · [Ask a question][discussions] · [Roadmap](https://github.com/zzzcws/bmanga-core/discussions/17)
 
 [![Alpha release](https://img.shields.io/github/v/release/zzzcws/bmanga-core?include_prereleases&sort=semver&label=alpha)](https://github.com/zzzcws/bmanga-core/releases/tag/v0.1.0-alpha.9)
 [![CI](https://github.com/zzzcws/bmanga-core/actions/workflows/ci.yml/badge.svg?branch=main)](https://github.com/zzzcws/bmanga-core/actions/workflows/ci.yml)
@@ -29,17 +29,20 @@ Search across chapter groups, switch chapters inside the reader, or continue
 with another local work by the same creator. On phones, open **Tools** to change
 the layout or jump to a page. [Reader guide](docs/features/reader-and-detail.md)
 
-![Desktop home](docs/assets/home-desktop.png)
+![Desktop home · paper](docs/assets/home-desktop.png)
 
-**More synthetic demo views:**
+<details>
+<summary>More views: night mode, compact shelf and phone reader</summary>
 
-![Desktop library](docs/assets/library-desktop.png)
+![Desktop library · night](docs/assets/library-desktop.png)
 
-![Mobile library](docs/assets/library-mobile.png)
+| Phone library | Phone reader · Tools |
+| :---: | :---: |
+| ![Phone library](docs/assets/library-mobile.png) | ![Phone reader · Tools](docs/assets/reader-mobile.png) |
 
-_The screenshots use synthetic demo metadata and artwork; bmanga-core ships no
-importable books, standalone cover images, or sample archives. They show the
-Simplified Chinese interface; the language selector is available in Settings._
+</details>
+
+_These English screenshots use fictional books. Choose your language in Settings. No books or demo archives are included._
 
 ## What the public core does
 
@@ -76,8 +79,7 @@ for the complete boundary.
 
 ## 5-minute GHCR trial
 
-You need Docker with Compose, a Linux/amd64 host (or a compatible amd64 Linux
-VM), and a folder containing only material you are authorized to read.
+**1. Prepare the library.** Use Docker with Compose on Linux/amd64. For a first trial, put one authorized CBZ or ZIP in a folder, e.g. `/books/Example.cbz`.
 
 ```sh
 git clone https://github.com/zzzcws/bmanga-core.git
@@ -86,35 +88,20 @@ cp config/compose.env.example .env
 cp config/libraries.example.json config/libraries.json
 ```
 
-Edit the untracked `.env` file and set at least these values:
+**2. Edit `.env`.** Set `BMANGA_LIBRARY_PATH` to the absolute host folder (e.g. `/books`). Replace `BMANGA_AUTH_PASSWORD` and `BMANGA_SESSION_SECRET` with **different** random values. Run `openssl rand -hex 32` once for each. Keep the default user `bmanga`.
 
-```dotenv
-BMANGA_IMAGE=ghcr.io/zzzcws/bmanga-core:0.1.0-alpha.9
-BMANGA_AUTH_USER=bmanga
-BMANGA_AUTH_PASSWORD=<a-long-random-password>
-BMANGA_SESSION_SECRET=<a-different-long-random-value>
-BMANGA_LIBRARY_PATH=/absolute/path/to/your/authorized-library
-```
+**3. Choose one image.** For archives, set `BMANGA_IMAGE=ghcr.io/zzzcws/bmanga-core:0.1.0-alpha.9` in `.env` and run `docker compose --profile tools pull`. There is no `latest` tag.
 
-Then pull the immutable alpha, scan explicitly, and start the service:
+For image folders such as `/books/Example/001.jpg`, keep `BMANGA_IMAGE=bmanga:local` and run `docker compose build bmanga` instead. The fix for opening scanned folders is on `main` and is missing from alpha.9.
+
+**4. Scan and start.** Both services use the same image. The scanner reads your files and writes the catalog to the `bmanga-data` volume.
 
 ```sh
-docker compose --env-file .env --profile tools pull
-docker compose --env-file .env --profile tools run --rm scan
-docker compose --env-file .env up -d bmanga
+docker compose --profile tools run --rm scan
+docker compose up -d bmanga
 ```
 
-Open <http://127.0.0.1:8765> and sign in with the credentials from `.env`.
-The first scan writes the catalog to the `bmanga-data` volume; it does not write
-to the mounted source library. Stop the service with:
-
-```sh
-docker compose --env-file .env down
-```
-
-There is deliberately no `latest` tag during alpha. Review the
-[release notes](https://github.com/zzzcws/bmanga-core/releases/tag/v0.1.0-alpha.9)
-before updating a pinned version.
+Open <http://127.0.0.1:8765> on the Docker host. Sign in with `bmanga` and your password. If the shelf is empty, check the path and file type, then rerun the scan command. Run `docker compose down` to stop and keep your data.
 
 ## Early testers wanted
 
