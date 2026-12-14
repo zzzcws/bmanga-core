@@ -9,7 +9,7 @@
 [GHCR で5分間試す](#5-minute-ghcr-trial) ·
 [不具合を報告][bug-report] · [質問する][discussions] · [ロードマップ](https://github.com/zzzcws/bmanga-core/discussions/17)
 
-[![Alpha release](https://img.shields.io/github/v/release/zzzcws/bmanga-core?include_prereleases&sort=semver&label=alpha)](https://github.com/zzzcws/bmanga-core/releases/tag/v0.1.0-alpha.9)
+[![Alpha release](https://img.shields.io/github/v/release/zzzcws/bmanga-core?include_prereleases&sort=semver&label=alpha)](https://github.com/zzzcws/bmanga-core/releases/tag/v0.1.0-alpha.10)
 [![CI](https://github.com/zzzcws/bmanga-core/actions/workflows/ci.yml/badge.svg?branch=main)](https://github.com/zzzcws/bmanga-core/actions/workflows/ci.yml)
 [![Container](https://img.shields.io/badge/GHCR-linux%2Famd64-2496ED?logo=docker&logoColor=white)](https://github.com/zzzcws/bmanga-core/pkgs/container/bmanga-core)
 [![License](https://img.shields.io/github/license/zzzcws/bmanga-core)](LICENSE)
@@ -19,7 +19,7 @@
 > **Linux/amd64 のみ** をサポートしています。インターネットに直接公開しないでください。
 
 > [!NOTE]
-> `v0.1.0-alpha.9` イメージでは、English / 简体中文 / 日本語 の
+> `v0.1.0-alpha.10` イメージでは、English / 简体中文 / 日本語 の
 > インターフェースを選択できます。この設定で切り替わるのは UI の文言のみで、
 > 書籍の内容やカタログのメタデータは翻訳されません。明示的に選択するまでは、
 > 簡体字中国語が安全な既定値です。
@@ -79,7 +79,7 @@ _画面は英語表示で、架空の作品を使っています。言語は設�
 
 ## GHCR で5分間試す
 
-**1. ライブラリを準備します。** Linux/amd64 ホストで Docker と Compose を使います。まずは利用権限のある CBZ または ZIP を1冊、例えば `/books/Example.cbz` に置きます。
+**1. ライブラリを準備します。** Linux/amd64 ホストで Docker と Compose を使います。利用権限のあるアーカイブ（例：`/books/Example.cbz`）または連番の画像を置いたフォルダー（例：`/books/Example/001.jpg`）を用意します。
 
 ```sh
 git clone https://github.com/zzzcws/bmanga-core.git
@@ -90,9 +90,15 @@ cp config/libraries.example.json config/libraries.json
 
 **2. `.env` を編集します。** `BMANGA_LIBRARY_PATH` にホスト上のディレクトリの絶対パス（例：`/books`）を指定します。`openssl rand -hex 32` を2回実行し、`BMANGA_AUTH_PASSWORD` と `BMANGA_SESSION_SECRET` にそれぞれ異なる値を設定します。ユーザー名は既定の `bmanga` のままにします。
 
-**3. どちらかのイメージを選びます。** アーカイブを読む場合は `.env` に `BMANGA_IMAGE=ghcr.io/zzzcws/bmanga-core:0.1.0-alpha.9` を設定し、`docker compose --profile tools pull` を実行します。`latest` タグはありません。
+**3. イメージを取得します。** `.env` の該当行を次のように設定します。アーカイブと画像フォルダーには同じイメージを使います。`latest` タグはありません。
 
-`/books/Example/001.jpg` のような画像フォルダーの場合は `BMANGA_IMAGE=bmanga:local` のまま、代わりに `docker compose build bmanga` を実行します。スキャン済みの画像フォルダーが開けない問題は `main` で修正され、alpha.9 にはまだ反映されていません。
+```dotenv
+BMANGA_IMAGE=ghcr.io/zzzcws/bmanga-core:0.1.0-alpha.10
+```
+
+```sh
+docker compose --profile tools pull
+```
 
 **4. スキャンして起動します。** 両サービスは同じイメージを使います。スキャナーは元のファイルを読み取り専用で開き、カタログを `bmanga-data` ボリュームに保存します。
 

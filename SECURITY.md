@@ -6,6 +6,11 @@ The `0.1.0-alpha.x` line is a public preview and receives best-effort security
 fixes. It is not yet a stable compatibility commitment. Only the newest alpha
 tag is supported.
 
+| Version | Security fixes |
+| --- | --- |
+| `0.1.0-alpha.10` | Best effort |
+| `0.1.0-alpha.9` and earlier | Upgrade to the newest alpha |
+
 ## Reporting a vulnerability
 
 Use GitHub's private vulnerability reporting feature for this repository. If

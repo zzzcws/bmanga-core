@@ -9,7 +9,7 @@ The supplied Compose profile mounts the source library read-only.**
 [5-minute GHCR trial](#5-minute-ghcr-trial) ·
 [Report a bug][bug-report] · [Ask a question][discussions] · [Roadmap](https://github.com/zzzcws/bmanga-core/discussions/17)
 
-[![Alpha release](https://img.shields.io/github/v/release/zzzcws/bmanga-core?include_prereleases&sort=semver&label=alpha)](https://github.com/zzzcws/bmanga-core/releases/tag/v0.1.0-alpha.9)
+[![Alpha release](https://img.shields.io/github/v/release/zzzcws/bmanga-core?include_prereleases&sort=semver&label=alpha)](https://github.com/zzzcws/bmanga-core/releases/tag/v0.1.0-alpha.10)
 [![CI](https://github.com/zzzcws/bmanga-core/actions/workflows/ci.yml/badge.svg?branch=main)](https://github.com/zzzcws/bmanga-core/actions/workflows/ci.yml)
 [![Container](https://img.shields.io/badge/GHCR-linux%2Famd64-2496ED?logo=docker&logoColor=white)](https://github.com/zzzcws/bmanga-core/pkgs/container/bmanga-core)
 [![License](https://img.shields.io/github/license/zzzcws/bmanga-core)](LICENSE)
@@ -19,7 +19,7 @@ The supplied Compose profile mounts the source library read-only.**
 > **Linux/amd64 only** and should not be exposed directly to the Internet.
 
 > [!NOTE]
-> The `v0.1.0-alpha.9` image includes an English / 简体中文 / 日本語
+> The `v0.1.0-alpha.10` image includes an English / 简体中文 / 日本語
 > interface selector. It changes interface copy only; it does not translate book
 > contents or catalog metadata. Simplified Chinese remains the safe default until
 > a language is selected explicitly.
@@ -79,7 +79,7 @@ for the complete boundary.
 
 ## 5-minute GHCR trial
 
-**1. Prepare the library.** Use Docker with Compose on Linux/amd64. For a first trial, put one authorized CBZ or ZIP in a folder, e.g. `/books/Example.cbz`.
+**1. Prepare the library.** Use Docker with Compose on Linux/amd64. Try one authorized archive (e.g. `/books/Example.cbz`) or a folder of numbered pages (e.g. `/books/Example/001.jpg`).
 
 ```sh
 git clone https://github.com/zzzcws/bmanga-core.git
@@ -90,9 +90,15 @@ cp config/libraries.example.json config/libraries.json
 
 **2. Edit `.env`.** Set `BMANGA_LIBRARY_PATH` to the absolute host folder (e.g. `/books`). Replace `BMANGA_AUTH_PASSWORD` and `BMANGA_SESSION_SECRET` with **different** random values. Run `openssl rand -hex 32` once for each. Keep the default user `bmanga`.
 
-**3. Choose one image.** For archives, set `BMANGA_IMAGE=ghcr.io/zzzcws/bmanga-core:0.1.0-alpha.9` in `.env` and run `docker compose --profile tools pull`. There is no `latest` tag.
+**3. Pull the image.** Set the following line in `.env` for both archives and image folders. There is no `latest` tag.
 
-For image folders such as `/books/Example/001.jpg`, keep `BMANGA_IMAGE=bmanga:local` and run `docker compose build bmanga` instead. The fix for opening scanned folders is on `main` and is missing from alpha.9.
+```dotenv
+BMANGA_IMAGE=ghcr.io/zzzcws/bmanga-core:0.1.0-alpha.10
+```
+
+```sh
+docker compose --profile tools pull
+```
 
 **4. Scan and start.** Both services use the same image. The scanner reads your files and writes the catalog to the `bmanga-data` volume.
 
